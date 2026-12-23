@@ -23,7 +23,7 @@ function draw(force){
   else if(['home','login','join','forgot','newpass'].includes(n)&&f)app.innerHTML=html;
   else{const sel=n==='manage'?'manage-'+a[0]:n,nt=notices().length,nav=(l)=>l.map(x=>`<a href="#${x[0]}" ${x[0]===sel?'aria-current="page"':''} title="${x[1]}">${ic(x[2])}<span>${x[1]}</span></a>`).join('');const sc=$('.side')?.scrollTop||0,op=$('.shell')?.classList.contains('open')&&!moved;
    app.innerHTML=`<div class="shell ${ls.get('min')?'min':''} ${op?'open':''}"><div class="side"><a class="brand" href="#home">${LOGO}<span>${esc(site().title)}</span></a><nav aria-label="Main">${isAdmin()?'<h4>Teach</h4>'+nav(ANAV)+'<h4>Student pages</h4>':''}${nav(NAV.filter(x=>!isAdmin()||x[0]!=='qa'))}</nav></div><button class="scrim" data-a="menu" aria-label="Close menu"></button><div><div class="top"><button class="iconb" data-a="menu" aria-label="Menu">${ic('menu')}</button><form data-f="search" role="search"><input type="search" id="sq" name="q" placeholder="Search" aria-label="Search" value="${n==='search'?esc(S.query):''}"></form>${S.timer?`<a class="btn small" href="#timer" id="tmini">${clockT(timerMs())}</a>`:''}<a class="btn iconb" href="#news" aria-label="Announcements${nt?`, ${nt} new`:''}">${ic('bell')}${nt?`<span class="dot">${nt}</span>`:''}</a>${S.admin?`<button class="small" data-a="asStudent">${S.asStudent?'Admin view':'Student view'}</button>`:''}</div><main id="main" tabindex="-1">${S.err?`<div class="empty" style="margin-bottom:16px"><b>${esc(S.err)}</b></div>`:''}${html}</main></div></div>`;$('.side').scrollTop=sc}
-  if(moved){scrollTo(0,0);document.title=($('h1')?.textContent||'Home')+' | '+site().title}
+  if(moved){scrollTo(0,0);document.title=$('.home')?site().title:($('h1')?.textContent||'Home')+' | '+site().title}
   const root=$('main')||app;typeset(root);if(html!==null&&f&&R[n]&&!(ADMINR.has(n)&&!isAdmin()))try{R[n](root,a)}catch(e){console.error(e)}}
 let dt;const later=()=>{clearTimeout(dt);dt=setTimeout(()=>draw(),60)};
 addEventListener('hashchange',()=>draw(true));
@@ -109,7 +109,7 @@ setInterval(()=>{if([...map().values()].some(x=>x.status==='scheduled'&&x.releas
 const h=self.claude?.hot;h?.snapshot?.(()=>{const f=$('#dlg form[data-f=item]');let form=null;if(ED&&f&&$('#dlg').open)try{form=readForm(f)}catch{}const vals={};$$('main input[id],main textarea[id]').forEach(e=>{if(!['file','checkbox','radio','range'].includes(e.type))vals[e.id]=e.value});return{form,vals,asStudent:S.asStudent,at:location.hash}});
 async function boot(old={}){
   S.asStudent=!!old.asStudent;try{S.timer=JSON.parse(ls.get('timer'))}catch{}if(S.timer?.run&&Date.now()-S.timer.from>6e5){S.timer.run=false;S.timer.ms+=6e5}
-  try{(await (await fetch('seed.json?v=1798051432')).json()).forEach(x=>S.seed.set(x.id,x))}catch(e){S.err='The starter courses couldn’t load. Reload the page to try again.'}
+  try{(await (await fetch('seed.json?v=1798051814')).json()).forEach(x=>S.seed.set(x.id,x))}catch(e){S.err='The starter courses couldn’t load. Reload the page to try again.'}
   rebuild();draw(true);
   const use=self.APEX?.use||self.claude?.use?.bind(self.claude);if(!use){S.ready=true;S.err='Saving isn’t available right now.';return draw(true)}
   const slow=setTimeout(()=>{S.err='Your saved data is taking a while. Starter content is shown for now.';later()},10000);
