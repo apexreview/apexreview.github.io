@@ -1,5 +1,5 @@
-# Apex Review
-Science courses, practice exams and interactive tools. Plain HTML, CSS and JavaScript with Supabase for accounts, data and files. No build step.
+# Nucleus Academy
+Science courses, practice questions and exam prep. Plain HTML, CSS and JavaScript with Supabase for accounts, data and files. No build step.
 
 ## Setup
 1. Create a Supabase project and run `supabase/migrations/0001_apex.sql`.
@@ -11,4 +11,4 @@ Science courses, practice exams and interactive tools. Plain HTML, CSS and JavaS
 
 ## Files
 - `core.js` data and scoring, `student.js` student pages, `quiz.js` quizzes, `admin.js` instructor pages
-- `tools.js` science tools, `main.js` navigation, `hosted.js` accounts and storage, `seed.json` starter content
+- `main.js` navigation, `hosted.js` accounts and storage, `seed.json` starter content
