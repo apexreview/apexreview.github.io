@@ -2,7 +2,7 @@
 // Nothing here affects scoring. If a picture can't load, the game still plays on a plain background.
 const ARENA=(()=>{
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,PW=2560,PH=1200,pics={},rand=(a,b)=>a+Math.random()*(b-a),cl=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>1-(1-t)**3;
-const pic=n=>{if(!pics[n]){const i=pics[n]=new Image();i.decoding='async';i.src=n+'.webp?v=1798062964'}return pics[n]},ok=i=>i.complete&&i.naturalWidth>0;
+const pic=n=>{if(!pics[n]){const i=pics[n]=new Image();i.decoding='async';i.src=n+'.webp?v=1798063681'}return pics[n]},ok=i=>i.complete&&i.naturalWidth>0;
 // sound: made on the spot, no files
 const snd=(()=>{let ac,out,crowd,on=true;try{on=localStorage.getItem('apex-sound')!=='off'}catch{}
  const start=()=>{if(!on||ac)return;try{ac=new(self.AudioContext||self.webkitAudioContext)();out=ac.createGain();out.gain.value=.5;out.connect(ac.destination)}catch{ac=null}};
