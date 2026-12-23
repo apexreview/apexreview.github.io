@@ -1,4 +1,4 @@
-# Nucleus Academy
+# Apex Review
 Science courses, practice questions and exam prep. Plain HTML, CSS and JavaScript with Supabase for accounts, data and files. No build step.
 
 ## Setup
