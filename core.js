@@ -21,7 +21,7 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC
 const LOGO='<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2 28 26H2z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 11 20.500 21.500H9.500z" fill="#FFD046"/></svg>';
 const dnaPath=(n,k)=>'M'+Array.from({length:n*12+1},(_,i)=>`${i*6} ${(60+k*44*Math.sin(i/6*Math.PI/1.6)).toFixed(1)}`).join('L');
 const ART={biochem:['#0C4A60','#0A1E36'],biology:['#1B3F8F','#0A1836'],genchem:['#14507A','#0A1B38'],organic:['#123B7A','#0B1E40'],physics:['#23306E','#0B1838'],general:['#1E3A74','#0A1B38']};
-const art=k=>`<img class="pic" src="art-${ART[k]?k:'general'}.jpg?v=6" alt="" loading="lazy">`;
+const art=k=>`<img class="pic" src="art-${ART[k]?k:'general'}.jpg" alt="" loading="lazy">`;
 
 const S={db:null,user:null,assets:null,downloads:null,uid:null,admin:false,asStudent:false,seed:new Map(),itemsRaw:new Map(),pubRaw:new Map(),master:new Map(),view:new Map(),me:null,attempts:[],sessions:[],subs:[],grades:new Map(),mine:[],qa:[],replies:new Map(),hold:false,stale:false,loaded:new Set(),err:''};
 const isAdmin=()=>S.admin&&!S.asStudent;
