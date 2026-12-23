@@ -110,7 +110,7 @@ Object.assign(A,GACT);
 const h=self.claude?.hot;h?.snapshot?.(()=>{const f=$('#dlg form[data-f=item]');let form=null;if(ED&&f&&$('#dlg').open)try{form=readForm(f)}catch{}const vals={};$$('main input[id],main textarea[id]').forEach(e=>{if(!['file','checkbox','radio','range'].includes(e.type))vals[e.id]=e.value});return{form,vals,asStudent:S.asStudent,at:location.hash}});
 async function boot(old={}){
   S.asStudent=!!old.asStudent;try{S.timer=JSON.parse(ls.get('timer'))}catch{}if(S.timer?.run&&Date.now()-S.timer.from>6e5){S.timer.run=false;S.timer.ms+=6e5}
-  try{(await (await fetch('seed.json?v=1798058200')).json()).forEach(x=>S.seed.set(x.id,x))}catch(e){S.err='The starter courses couldn’t load. Reload the page to try again.'}
+  try{(await (await fetch('seed.json?v=1798059768')).json()).forEach(x=>S.seed.set(x.id,x))}catch(e){S.err='The starter courses couldn’t load. Reload the page to try again.'}
   rebuild();draw(true);
   const use=self.APEX?.use||self.claude?.use?.bind(self.claude);if(!use){S.ready=true;S.err='Saving isn’t available right now.';return draw(true)}
   const slow=setTimeout(()=>{S.err='Your saved data is taking a while. Starter content is shown for now.';later()},10000);
