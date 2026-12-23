@@ -1,11 +1,12 @@
 // Moving 3D scenes for the homepage: glass molecules and DNA, with real lens blur.
+// A matching still picture sits behind each scene, so slow or old machines never show a gap.
 // Each canvas is kept and re-used when the page redraws, so nothing restarts or flashes.
 const FX=(()=>{
 const calm=matchMedia('(prefers-reduced-motion: reduce)'),kept={};
-function stage(key,make){return host=>{if(!host)return;let k=kept[key];if(!k){const c=document.createElement('canvas');c.setAttribute('role','img');k=kept[key]={c,...make(c)};let vis=false,last=0,drag=null;const s=k.s;
-  const tick=t=>{k.raf=0;if(!c.isConnected||!vis||document.hidden)return;const dt=Math.min(40,Math.max(0,t-last));last=t;if(!calm.matches){if(!drag)s.spin+=dt*s.speed;s.t+=dt/1000}k.draw(dt);if(!calm.matches||drag)k.raf=requestAnimationFrame(tick)};
+function stage(key,make){return host=>{if(!host)return;let k=kept[key];if(!k){const c=document.createElement('canvas');c.setAttribute('role','img');k=kept[key]={c,...make(c)};let vis=false,last=0,drag=null,slow=0;const s=k.s,paint=d=>{if(!k.still&&k.draw(d))c.classList.add('on')};c.addEventListener('webglcontextlost',()=>{k.still=true;c.classList.remove('on')});
+  const tick=t=>{k.raf=0;if(k.still||!c.isConnected||!vis||document.hidden)return;const raw=Math.max(0,t-last),dt=Math.min(40,raw);last=t;slow=raw>260?slow+1:0;if(slow>4){k.still=true;c.classList.remove('on');return}if(!calm.matches){if(!drag)s.spin+=dt*s.speed;s.t+=dt/1000}paint(raw);if(!calm.matches||drag)k.raf=requestAnimationFrame(tick)};
   const go=()=>{if(!k.raf&&vis){last=performance.now();k.raf=requestAnimationFrame(tick)}};
-  k.io=new IntersectionObserver(e=>{vis=e.at(-1).isIntersecting;go()});k.ro=new ResizeObserver(()=>{if(vis)k.draw(0);go()});
+  k.io=new IntersectionObserver(e=>{vis=e.at(-1).isIntersecting;go()});k.ro=new ResizeObserver(()=>{if(vis)paint(0);go()});
   c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId);go()};
   c.onpointermove=e=>{if(!drag)return;s.spin+=(e.clientX-drag[0])*.007;s.tip=Math.max(-.7,Math.min(.7,s.tip+(e.clientY-drag[1])*.003));drag=[e.clientX,e.clientY]};
   c.onpointerup=c.onpointercancel=()=>{drag=null};document.addEventListener('visibilitychange',go);calm.addEventListener('change',go)}
@@ -29,7 +30,7 @@ function engine(cv,s,sc){const gl=cv.getContext('webgl2',{antialias:false,alpha:
  const back=prog(FULL,`in vec2 v;out vec4 o;uniform float A,t;void main(){vec2 q=(v-.5)*vec2(A,1.);vec3 c;${sc.back}o=vec4(sqrt(c)*.8,1.);}`);
  // Lens blur. Samples are read slightly softened so the blur is smooth and doesn't crawl.
  const post=prog(FULL,`in vec2 v;out vec4 o;uniform sampler2D S;uniform vec2 px;uniform float R,Z;float coc(float a){float z=a*20.;return clamp(abs(z-Z)/z*${sc.blur}-.1,0.,1.)*R;}
-  void main(){vec4 c=texture(S,v);float cc=coc(c.a),n=1.,an=0.,r;vec3 s=c.rgb*c.rgb;for(int i=0;i<56;i++){an+=2.39996;r=R*sqrt((float(i)+.5)/56.);vec2 p=v+vec2(cos(an),sin(an))*px*r;vec4 q=textureLod(S,p,clamp(log2(max(r,1.)*.32),0.,2.5));float k=coc(textureLod(S,p,0.).a);if(q.a>c.a)k=clamp(k,0.,cc*2.);float m=smoothstep(r-2.,r+2.,k);vec3 e=q.rgb*q.rgb;s+=mix(s/n,e,m);n+=1.;}s/=n;
+  void main(){vec4 c=texture(S,v);float cc=coc(c.a),n=1.,an=0.,r;vec3 s=c.rgb*c.rgb;for(int i=0;i<40;i++){an+=2.39996;r=R*sqrt((float(i)+.5)/40.);vec2 p=v+vec2(cos(an),sin(an))*px*r;vec4 q=textureLod(S,p,clamp(log2(max(r,1.)*.32),0.,2.5));float k=coc(textureLod(S,p,0.).a);if(q.a>c.a)k=clamp(k,0.,cc*2.);float m=smoothstep(r-2.,r+2.,k);vec3 e=q.rgb*q.rgb;s+=mix(s/n,e,m);n+=1.;}s/=n;
   vec3 b=vec3(0);for(int i=0;i<12;i++){float a=float(i)*.5236;vec2 d=vec2(cos(a),sin(a));for(int l=3;l<7;l++){vec3 q=textureLod(S,v+d*px*exp2(float(l))*(i%2==0?1.45:.6),float(l)+.9).rgb;b+=max(q*q-.16,0.);}}s+=b/48.*vec3(.4,.95,1.3)*${sc.bloom};
   s*=${sc.expo};s=s*(2.51*s+.03)/(s*(2.43*s+.59)+.14);s=pow(s,vec3(.4545));vec2 q=v-.5;s*=1.-dot(q,q)*.9;s+=(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))-.5)/255.;o=vec4(s,1.);}`);
  const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(B.V),gl.STATIC_DRAW);[[0,3,0],[1,3,12],[2,1,24]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,28,o)});gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(B.I),gl.STATIC_DRAW);const v0=gl.createVertexArray();
@@ -39,14 +40,14 @@ function engine(cv,s,sc){const gl=cv.getContext('webgl2',{antialias:false,alpha:
  const mul=(a,b)=>{const r=[];for(let c=0;c<3;c++)for(let o=0;o<3;o++)r.push(a[o]*b[c*3]+a[3+o]*b[c*3+1]+a[6+o]*b[c*3+2]);return r},pose=(z,x,y,k)=>{const a=Math.cos(z),b=Math.sin(z),c=Math.cos(x),d=Math.sin(x),e=Math.cos(y),f=Math.sin(y);return mul(mul([a,b,0,-b,a,0,0,0,1],[1,0,0,0,c,d,0,-d,c]),[e,0,-f,0,1,0,f,0,e]).map(v=>v*k)};
  // Picture size is settled once, early on. It never changes again while someone is watching.
  let q=1,n=0,sum=0;
- return dt=>{if(lost)return;const cw=cv.clientWidth,ch=cv.clientHeight;if(!cw)return;if(dt>0&&n<48){n++;if(n>12)sum+=dt;if(n===48){const a=sum/36;q=a>55?.45:a>27?.68:1}}
+ return dt=>{if(lost)return;const cw=cv.clientWidth,ch=cv.clientHeight;if(!cw)return false;if(dt>0&&n<48){n++;if(n>12)sum+=dt;if(n===48){const a=sum/36;q=a>55?.45:a>27?.68:1}}
   const d=Math.min(devicePixelRatio||1,1.75,Math.sqrt(2.1e6/(cw*ch)))*q,w=Math.round(cw*d),h=Math.round(ch*d);if(w!==W||h!==H){cv.width=w;cv.height=h;size(w,h)}
   const as=W/H,tall=as<1,fy=tall?sc.fy[1]:sc.fy[0],F=[fy/as,fy];
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,W,H);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(mesh.p);gl.uniform2f(mesh.u.F,...F);gl.uniform2f(mesh.u.fog,...sc.fog);gl.bindVertexArray(va);
   for(const [m,z,x,y,k,tx,ty,tz,dm] of (s.over||sc.poses)(s,tall,as)){gl.uniformMatrix3fv(mesh.u.M,false,pose(z,x,y,k));gl.uniform3f(mesh.u.T,tx,ty,tz);gl.uniform1f(mesh.u.dim,dm);const r=B.R[m];gl.drawElements(gl.TRIANGLES,r[1],gl.UNSIGNED_INT,r[0]*4)}
   gl.useProgram(back.p);gl.uniform1f(back.u.A,as);gl.uniform1f(back.u.t,s.t);gl.bindVertexArray(v0);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,ft);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindTexture(gl.TEXTURE_2D,tex);gl.generateMipmap(gl.TEXTURE_2D);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.useProgram(post.p);gl.uniform2f(post.u.px,1/W,1/H);gl.uniform1f(post.u.R,Math.min(W*1.6,H)*.021);gl.uniform1f(post.u.Z,sc.focus);gl.drawArrays(gl.TRIANGLES,0,3)}}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.useProgram(post.p);gl.uniform2f(post.u.px,1/W,1/H);gl.uniform1f(post.u.R,Math.min(W*1.6,H)*.021);gl.uniform1f(post.u.Z,sc.focus);gl.drawArrays(gl.TRIANGLES,0,3);return true}}
 // --- DNA ---
 const DNA={fy:[2.5,2.15],focus:6.1,blur:'2.5',bloom:'1.1',expo:'1.6',fog:[6.4,.2],fogc:'.002,.012,.04',lib:NOISE,
  build(B){const N=78,TW=Math.PI*2/10.5,H=.335,OFF=2.55,Y0=-N*H/2,pt=(i,k)=>{const a=i*TW+k*OFF;return[Math.sin(a),Y0+i*H,Math.cos(a)]},R=u=>(.074+.075*Math.exp(-((u/.16)**2))+.05*Math.exp(-(((u-.86)/.13)**2))+.018*Math.exp(-(((u-.5)/.09)**2)))*Math.sqrt(Math.max(0,1-u**14));
