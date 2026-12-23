@@ -34,6 +34,7 @@ function smallForm(title,html,cb,btn='Save'){const d=$('#dlg');d.innerHTML=`<for
 const area=(id,l,v='',r='')=>`<label class="f"><span>${l}</span><textarea id="${id}" name="${id}" rows="6" ${r}>${esc(v)}</textarea></label>`;
 const flashForm=(f={},c)=>smallForm(f.id?'Edit flashcard':'New flashcard',`<label class="f"><span>Course</span><select id="fc" name="fc">${opts(all('course'),f.course||c)}</select></label>`+area('front','Front',f.front,'required')+area('back','Back',f.back,'required'),async v=>{const {id,...o}=f;if(!await tell(mine(id||'fl'+uid(),{ease:2.5,ivl:0,reps:0,lapses:0,due:0,...o,kind:'flash',front:v.front,back:v.back,course:v.fc,at:Date.now()}),'Flashcard saved'))return 'Not saved. Try again.'});
 const A={
+ scroll(id){$('#'+id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
  menu(){if(innerWidth<=900)$('.shell').classList.toggle('open');else{ls.set('min',ls.get('min')?null:'1');$('.shell').classList.toggle('min')}},
  asStudent(){S.asStudent=!S.asStudent;toast(S.asStudent?'You’re seeing what students see':'Admin view');const [n]=route();if(S.asStudent&&ADMINR.has(n))go('dashboard');else draw(true)},
  mode(m){ls.set('mode',m);applyMode();draw(true)},
