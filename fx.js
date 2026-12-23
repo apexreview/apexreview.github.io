@@ -67,22 +67,22 @@ const DNA={...MOL,fy:[2.5,2.3],build(B){const N=72,TW=Math.PI*2/10.5,H=.335,OFF=
  B.part('dna',()=>{for(const k of [0,1]){B.hue(k);B.grid(N*8,28,(u,v)=>{const i=u*N,o=pt(i,k),d=un(sub(pt(i+.01,k),o)),x=un([o[0],0,o[2]]),y=cr(d,x),g=v*Math.PI*2,n=at([0,0,0],[x,Math.cos(g)],[y,Math.sin(g)]);B.add(at(o,[n,.17]),n,0)})}
   for(let i=0;i<N;i++){const a=pt(i+.5,0),b=pt(i+.5,1),m=mix(a,b,i%2?.56:.44),f=u=>.06+.07*Math.exp(-(((u-.12)/.1)**2))+.04*Math.exp(-(((u-1)/.12)**2));B.hue(2);B.rod(a,m,f,24,16);B.rod(b,m,f,24,16);B.hue(i%2);B.ball(m,.125,1,16,22)}B.hue(0)})},
  poses(s,tall,as){const z=(tall?-.5:-.62)+Math.sin(s.t*.11)*.03,x=(tall?-.2:-.24)+s.tip+Math.sin(s.t*.09)*.04;return tall?[['dna',z,x,s.spin,.98,.35,1.1,-8.8,1],['dna',.5,.2,1-s.spin*.6,.9,-2.9,1.4,-15.5,.75],['dna',-.95,-.3,2+s.spin*.5,.9,2.6,-3,-16.5,.7]]:[['dna',z,x,s.spin,1.32,2.7,.1,-8.8,1],['dna',-.75,.25,1-s.spin*.6,1,-4.9,2,-15.5,.6],['dna',.8,-.2,2+s.spin*.5,1,7,1.4,-16.5,.75]]}};
-// --- atom: chrome nucleus, glowing orbits, electrons that travel round them ---
-const RINGS=[[1.03,.43,2.75,.95,1,0],[-1.03,.43,2.75,-.8,1,2.4],[1.03,.43,1.62,-1.25,.34,1],[-1.03,.43,1.62,1.1,.34,4],[0,.36,3.1,.5,.16,3.2]];
-const ATOM={fy:[2.5,2.3],focus:8.6,blur:'.05',taps:1,bloom:'.9',expo:'1.6',fog:[40,.01],fogc:'0.',
+// --- atom: a calm, matte background layer. No reflections or highlights. ---
+const RINGS=[[.36,.46,2.75,.62,1,2.5],[-1.12,.4,2.6,-.8,1,2.1],[-.42,.34,2.9,.4,.6,3.2]];
+const ATOM={fy:[2.5,2.3],focus:8.6,blur:'.05',taps:1,bloom:'.25',expo:'1.5',fog:[40,.01],fogc:'0.',
  build(B){const ring=(R,t,e,m)=>B.grid(220,m,(u,v)=>{const a=u*Math.PI*2,g=-v*Math.PI*2,o=[Math.cos(a),0,Math.sin(a)],d=at([0,0,0],[o,Math.cos(g)],[[0,1,0],Math.sin(g)]);B.add(at([0,0,0],[o,R],[d,t]),d,e)});
-  for(const [n,R,t] of [['r0',2.75,.036],['r2',1.62,.017],['r4',3.1,.011]]){B.part(n,()=>ring(R,t,0,14));B.part(n+'g',()=>ring(R,t*7,3,22))}
-  B.part('core',()=>B.ball([0,0,0],.68,1,48,72));B.part('e',()=>B.ball([0,0,0],.062,2,16,22));B.part('eg',()=>B.ball([0,0,0],.34,4,20,28))},
+  for(const [n,R,t] of [['r0',2.75,.022],['r2',2.6,.022],['r4',2.9,.011]]){B.part(n,()=>ring(R,t,0,14));B.part(n+'g',()=>ring(R,n==='r4'?.1:.2,3,22))}
+  B.part('core',()=>B.ball([0,0,0],.68,1,48,72));B.part('e',()=>B.ball([0,0,0],.078,2,20,28));B.part('eg',()=>B.ball([0,0,0],.34,4,20,28))},
  frag:`vec3 n=normalize(N);float nv=clamp(dot(n,V),0.,1.),tr=0.;if(E<.5||(E>2.5&&E<3.5)){float a=mod(atan(O.z,O.x)-tn,6.28319);tr=exp(-(6.28319-a)*1.3)+exp(-a*9.);}
-  if(E<.5)l=vec3(.01,.17,1.)*(.8+.8*tr)+vec3(.16,.75,1.)*pow(nv,2.)*(.55+1.1*tr);
-  else if(E<1.5){vec3 r=reflect(-V,n);float y=r.y+r.x*.2-r.z*.12;l=mix(vec3(.0015,.006,.03),vec3(.01,.1,.42),smoothstep(-.35,-.95,y));l+=vec3(.012,.1,.4)*smoothstep(.0,.75,y);vec3 k=r-normalize(vec3(-.5,.8,.3));l+=vec3(.7,.92,1.05)*exp(-dot(k,k)*5.5)*1.3;k=r-normalize(vec3(.35,-.85,.25));l+=vec3(.06,.42,.95)*exp(-dot(k,k)*5.)*.8;l+=vec3(.03,.3,1.)*pow(1.-nv,3.)*1.1;}
-  else if(E<2.5)l=vec3(1.1,.62,.05)+vec3(.7,.6,.4)*pow(nv,3.);
-  else if(E<3.5){float g2=pow(nv,3.);l=vec3(.0004,.009,.085)*g2*g2*(1.+1.6*tr)*4.*dim;}
-  else {float g2=pow(nv,4.);l=vec3(.09,.045,.004)*g2*1.6;}`,
+  if(E<.5)l=(vec3(.012,.15,.6)*(.7+.5*tr)+vec3(.02,.12,.3)*tr)*max(dim,.3);
+  else if(E<1.5){float w=clamp(dot(n,normalize(vec3(-.35,.75,.55)))*.5+.5,0.,1.);l=mix(vec3(.002,.012,.055),vec3(.016,.13,.46),w*w)+vec3(.01,.1,.36)*pow(1.-nv,2.5)*.5;}
+  else if(E<2.5)l=vec3(.03,.24,.72)*(.6+.4*nv);
+  else if(E<3.5){float g2=pow(nv,3.);l=vec3(.0003,.006,.045)*g2*g2*(1.+.8*tr)*3.*dim;}
+  else {float g2=pow(nv,4.);l=vec3(.002,.02,.075)*g2*1.3;}`,
  blib:`float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float star(vec2 q,float n,float th){vec2 g=q*n,i=floor(g),f=fract(g)-.5;float h=h1(i);vec2 o=vec2(h1(i+3.1),h1(i+7.7))*.6-.3;float d=length(f-o)/n;return step(th,h)*smoothstep(.0021,.0004,d)*(.25+.75*h1(i+11.));}`,
- back:`vec2 m=A>1.?vec2(.2*A,0.):vec2(0.,.215);vec2 z=q-m;float d=dot(z,z);c=mix(vec3(.0014,.006,.028),vec3(.0005,.0018,.008),smoothstep(0.,1.,length(q)));c+=vec3(.001,.022,.12)*exp(-d*12.)+vec3(.003,.085,.46)*exp(-d*${''}85.);c+=vec3(.35,.6,1.)*(star(q,26.,.88)+star(q+3.7,47.,.94)*.7);`,
- poses(s,tall,as){const k=tall?Math.min(.62,as*1.1):.96,X=tall?0:.2*as*2*8.6/2.5,Y=tall?.215*2*8.6/2.3:0,G=pose(0,s.tip+Y/8.6+Math.sin(s.t*.23)*.1,s.spin-Math.atan(X/8.6)+Math.sin(s.t*.31)*.34,1),out=[['core',0,0,0,k,X,Y,-8.6,1]];
-  RINGS.forEach(([z,x,R,w,dm,ph],i)=>{const a=((ph+s.t*w)%6.28319+6.28319)%6.28319,M=mul(G,pose(z,x,0,1)),c=Math.cos(a)*R*k,q=Math.sin(a)*R*k,n=['r0','r0','r2','r2','r4'][i],E=[0,0,0,k*(i>1?.72:1),X+M[0]*c+M[6]*q,Y+M[1]*c+M[7]*q,-8.6+M[2]*c+M[8]*q,1];out.push([n,z,x,0,k,X,Y,-8.6,dm,a/10,G],[n+'g',z,x,0,k,X,Y,-8.6,dm,a/10,G,1]);if(i!==4)out.push(['e',...E],['eg',...E,0,null,1])});return out}};
+ back:`vec2 m=vec2(0.,A>1.?.275:.27);vec2 z=q-m;float d=dot(z,z);c=mix(vec3(.0012,.008,.045),vec3(.0006,.003,.017),smoothstep(0.,1.,length(q)));c+=vec3(.001,.022,.11)*exp(-d*7.)+vec3(.001,.03,.15)*exp(-d*40.);c+=vec3(.35,.6,1.)*(star(q,26.,.88)+star(q+3.7,47.,.94)*.7);`,
+ poses(s,tall,as){const k=tall?Math.min(.7,as*1.16):.84,X=0,Y=tall?.27*2*8.6/2.3:.275*2*8.6/2.5,G=pose(0,s.tip+Y/8.6+Math.sin(s.t*.23)*.1,s.spin-Math.atan(X/8.6)+Math.sin(s.t*.31)*.34,1),out=[['core',0,0,0,k,X,Y,-8.6,1]];
+  RINGS.forEach(([z,x,R,w,dm,ph],i)=>{const a=((ph+s.t*w)%6.28319+6.28319)%6.28319,M=mul(G,pose(z,x,0,1)),c=Math.cos(a)*R*k,q=Math.sin(a)*R*k,n=['r0','r2','r4'][i],E=[0,0,0,k,X+M[0]*c+M[6]*q,Y+M[1]*c+M[7]*q,-8.6+M[2]*c+M[8]*q,1];out.push([n,z,x,0,k,X,Y,-8.6,dm,a/10,G],[n+'g',z,x,0,k,X,Y,-8.6,dm,a/10,G,1]);if(i!==2)out.push(['e',...E],['eg',...E,0,null,1])});return out}};
 const atom=stage('atom',cv=>{const s={spin:0,tip:0,t:0,speed:0};return{s,draw:engine(cv,s,ATOM)}});
 const mol=stage('mol',cv=>{const s={flip:true,spin:.55,tip:0,t:0,speed:.00016};return{s,draw:engine(cv,s,MOL)}}),dna=stage('dna',cv=>{const s={spin:0,tip:0,t:0,speed:.00016};return{s,draw:engine(cv,s,DNA)}});
 return{mount(r){for(const [k,f] of [['atom',atom],['mol',mol],['dna',dna]])try{f($(`[data-fx=${k}]`,r))}catch(e){console.error(e)}},kept}})();
