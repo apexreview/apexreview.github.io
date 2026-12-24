@@ -2,7 +2,7 @@
 // Nothing here affects scoring. If a picture can't load, the game still plays on a plain background.
 const ARENA=(()=>{
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,PW=2560,PH=1200,pics={},rand=(a,b)=>a+Math.random()*(b-a),cl=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>1-(1-t)**3;
-const pic=n=>{if(!pics[n]){const i=pics[n]=new Image();i.decoding='async';i.src=n+'.webp?v=1798090818'}return pics[n]},ok=i=>i.complete&&i.naturalWidth>0;
+const pic=n=>{if(!pics[n]){const i=pics[n]=new Image();i.decoding='async';i.src=n+'.webp?v=1798092909'}return pics[n]},ok=i=>i.complete&&i.naturalWidth>0;
 // sound: made on the spot, no files
 const snd=(()=>{let ac,out,mus,crowd,want=null,mode='all';try{const m=localStorage.getItem('apex-audio');mode=m==='fx'?'fx':'all'}catch{}const LOUD=.92;let vol=1,vg,on=true;try{const v=parseFloat(localStorage.getItem('apex-vol'));if(v>=0&&v<=1)vol=v}catch{}
  const start=()=>{if(!on)return;try{if(navigator.audioSession)navigator.audioSession.type=mode==='all'?'playback':'ambient'}catch{};if(ac){if(ac.state!=='running')ac.resume?.().catch(()=>{});return}try{ac=new(self.AudioContext||self.webkitAudioContext)();out=ac.createGain();out.gain.value=.5;mus=ac.createGain();const lim=ac.createDynamicsCompressor();lim.threshold.value=-5;lim.ratio.value=16;lim.attack.value=.002;lim.release.value=.12;out.connect(lim);mus.connect(lim);const sh=ac.createWaveShaper(),cv=new Float32Array(1025);for(let i=0;i<1025;i++)cv[i]=Math.tanh((i/512-1)*1.25)/Math.tanh(1.25);sh.curve=cv;vg=ac.createGain();vg.gain.value=LOUD*vol*vol;lim.connect(sh).connect(vg).connect(ac.destination)}catch{ac=null}};

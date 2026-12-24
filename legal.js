@@ -2,12 +2,12 @@
 const LEGAL_DATE='December 23, 2026',LEGAL_V='2026-12-23';
 const LEGAL=[['privacy','Privacy'],['terms','Terms'],['cookies','Cookies'],['refunds','Refunds'],['accessibility','Accessibility'],['copyright','Copyright']];
 const legalNav=()=>`<nav class="legalnav" aria-label="Policies">${LEGAL.map(l=>`<a href="#${l[0]}">${l[1]}</a>`).join('')}</nav>`;
-const contactLine=()=>site().contact?esc(site().contact):'the <a href="#qa">Questions page</a> once you’re logged in. Don’t put anything private there, because other students can read it';
+const contactLine=()=>site().contact?mailLink(site().contact):'the <a href="#qa">Questions page</a> once you’re logged in. Don’t put anything private there, because other students can read it';
 const founderNames=()=>lines(site().founders).map(l=>esc(l.split('::')[0].trim())).join(' and ')||'Apex Review';
 const legalPage=(id,title,intro,body)=>head(title,[[title]])+`<p class="mut sm">Last updated ${LEGAL_DATE}</p><nav class="tabs" aria-label="Policies">${LEGAL.map(l=>`<a href="#${l[0]}" ${l[0]===id?'aria-current="page"':''}>${l[1]}</a>`).join('')}</nav><article class="prose legal"><p class="lede">${intro}</p>${body}</article>`;
 
 P.privacy=()=>legalPage('privacy','Privacy policy','We keep what the site needs to track your learning. We don’t sell it, show ads or use analytics.',`
-<h2>Who we are</h2><p>Apex Review is run by ${founderNames()}. To reach us about privacy, use ${contactLine()}.</p>
+<h2>Who we are</h2><p>Apex Review is run by ${founderNames()}. To reach us about privacy: ${contactLine()}.</p>
 <h2>What we collect</h2><div class="scroll"><table><thead><tr><th>What</th><th>Why</th><th>Who can see it</th></tr></thead><tbody>
 <tr><td>Email and password</td><td>To log you in and reset your password. The password is stored scrambled, and we can’t read it.</td><td>You. The people who run the site can see your email.</td></tr>
 <tr><td>Your name, and what you’re studying for if you add it</td><td>To set up your profile</td><td>You and instructors</td></tr>
@@ -35,7 +35,7 @@ P.terms=()=>legalPage('terms','Terms of use','Use Apex Review to learn, treat ot
 <h2>Cost</h2><p>Apex Review is free. See <a href="#refunds">Refunds</a>.</p>
 <h2>No warranty</h2><p>The site is provided as it is. We can’t promise that it will always be online or free of errors. As far as the law allows, we aren’t responsible for losses that come from using it, such as a grade or lost work. Nothing here takes away rights that the law says you can’t give up.</p>
 <h2>Law</h2><p>The laws of the State of Georgia, USA, apply to these terms.</p>
-<h2>Contact</h2><p>Use ${contactLine()}.</p>`);
+<h2>Contact</h2><p>Reach us here: ${contactLine()}.</p>`);
 
 P.cookies=()=>legalPage('cookies','Cookies and storage','We don’t set advertising or tracking cookies. Your browser saves a few small things so the site can work.',`
 <h2>What we save in your browser</h2><div class="scroll"><table><thead><tr><th>What</th><th>Why</th><th>How long</th></tr></thead><tbody>
@@ -49,17 +49,17 @@ P.cookies=()=>legalPage('cookies','Cookies and storage','We don’t set advertis
 <h2>Clearing everything</h2><p>You can clear site data in your browser’s settings at any time. That logs you out and resets your display and game settings.</p>`);
 
 P.refunds=()=>legalPage('refunds','Refunds','Apex Review is free, so there’s nothing to refund.',`
-<p>We don’t sell courses, subscriptions or anything inside the games, and we never ask for a card number.</p><p>If anyone asks you to pay for Apex Review, don’t. Please tell us through ${contactLine()}.</p><p>If we ever add something paid, we’ll show the price, how to cancel and the refund rules before you buy.</p>`);
+<p>We don’t sell courses, subscriptions or anything inside the games, and we never ask for a card number.</p><p>If anyone asks you to pay for Apex Review, don’t. Please tell us: ${contactLine()}.</p><p>If we ever add something paid, we’ll show the price, how to cancel and the refund rules before you buy.</p>`);
 
 P.accessibility=()=>legalPage('accessibility','Accessibility','We want every student to be able to use Apex Review.',`
 <h2>What we do</h2><ul><li>Pages and forms work with a keyboard, and you can see which item is selected.</li><li>Text is checked for strong contrast in dark and light mode.</li><li>Pictures that carry meaning have descriptions, and buttons have names for screen readers.</li><li>If your device asks for less motion, animations stop and the game timing bar starts switched off.</li><li>You can mute game sounds, and nothing in a game depends on hearing.</li></ul>
 <p>Our goal is the Web Content Accessibility Guidelines (WCAG) 2.2, level AA. We test the site ourselves, but it hasn’t had an outside audit.</p>
 <h2>What isn’t perfect yet</h2><ul><li>The captions on YouTube videos depend on the channel that made them.</li><li>Games are timed. The same questions are in <a href="#quizzes">Practice quizzes</a>, where you can choose a mode without a timer.</li><li>The 3D models are decoration. Everything you need to know is in the text beside them.</li></ul>
-<h2>Tell us about a problem</h2><p>If something is hard to use, contact us through ${contactLine()}. Tell us the page and what happened, and we’ll work on it or get you the material another way.</p>`);
+<h2>Tell us about a problem</h2><p>If something is hard to use, contact us: ${contactLine()}. Tell us the page and what happened, and we’ll work on it or get you the material another way.</p>`);
 
 P.copyright=()=>legalPage('copyright','Copyright and credits','Who made what, and how to tell us if something shouldn’t be here.',`
 <h2>Ours</h2><p>© ${new Date().getFullYear()} ${founderNames()}. The 3D scenes, course pictures, game arenas, trophies and music were made for Apex Review with the help of AI tools. No stock photos or recorded songs are used in them.</p>
 <h2>Videos</h2><p>Lecture videos play from YouTube and belong to the channels named beside them. We don’t copy or host them. Those channels aren’t connected with Apex Review and don’t endorse it.</p>
 <h2>Open-source software and fonts</h2><ul><li>Line figures: <a href="https://github.com/lucasmarkes/hairline" target="_blank" rel="noopener">Hairline</a> by Lucas Marques, MIT License</li><li>Math: KaTeX, MIT License</li><li>Text safety: DOMPurify, Apache License 2.0 or MPL 2.0</li><li>Accounts: supabase-js, MIT License</li><li>Fonts: Manrope and Sora, SIL Open Font License</li></ul>
 <h2>Names</h2><p>Course, book, company and channel names belong to their owners. We use them only to say what something is.</p>
-<h2>Report a problem</h2><p>If you own something here and don’t want it used, contact us through ${contactLine()}. Tell us:</p><ul><li>what the work is, and where it appears on the site</li><li>how to reach you</li><li>that you own it or speak for the owner, and that what you’re saying is accurate</li></ul><p>We’ll look into it and take it down if it shouldn’t be here.</p>`);
+<h2>Report a problem</h2><p>If you own something here and don’t want it used, contact us: ${contactLine()}. Tell us:</p><ul><li>what the work is, and where it appears on the site</li><li>how to reach you</li><li>that you own it or speak for the owner, and that what you’re saying is accurate</li></ul><p>We’ll look into it and take it down if it shouldn’t be here.</p>`);
