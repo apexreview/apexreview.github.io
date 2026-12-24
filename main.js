@@ -10,7 +10,7 @@ applyMode();
 const typeset=r=>{if(window.renderMathInElement)$$('.math',r).concat(r.matches?.('.math')?[r]:[]).forEach(e=>{try{renderMathInElement(e,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','textarea','select','option','input']})}catch{}})};
 const route=()=>{if(/access_token=|error=/.test(location.hash))return['home',[]];let h=location.hash.slice(1)||'home';try{h=decodeURIComponent(h)}catch{h='home'}const p=h.split('-');return [p[0],p.slice(1)]};
 function go(h){if(location.hash==='#'+h)draw(true);else location.hash=h}
-let shown='';
+let shown='';const T0=document.title;
 function draw(force){
   const [n,a]=route(),key=location.hash;
   if(!force&&key===shown&&(S.hold||(document.activeElement?.closest?.('main')&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))){S.stale=true;return}
@@ -24,7 +24,7 @@ function draw(force){
   else if(['home','login','join','forgot','newpass'].includes(n)&&f)app.innerHTML=html;
   else{const sel=n==='manage'?'manage-'+a[0]:n,nt=notices().length,nav=(l)=>l.map(x=>`<a href="#${x[0]}" ${x[0]===sel?'aria-current="page"':''} title="${x[1]}">${ic(x[2])}<span>${x[1]}</span></a>`).join('');const sc=$('.side')?.scrollTop||0,op=$('.shell')?.classList.contains('open')&&!moved;
    app.innerHTML=`<button class="skip" data-a="skip">Skip to the main content</button><div class="shell ${ls.get('min')?'min':''} ${op?'open':''}"><div class="side"><a class="brand" href="#home">${LOGO}<span>${esc(site().title)}</span></a><nav aria-label="Main">${isAdmin()?'<h4>Teach</h4>'+nav(ANAV):''}${NAVG.map(([t,k])=>`<h4>${t}</h4>`+nav(NAV.filter(x=>k.includes(x[0])&&(!isAdmin()||x[0]!=='qa')))).join('')}</nav></div><button class="scrim" data-a="menu" aria-label="Close menu"></button><div><div class="top"><button class="iconb" data-a="menu" aria-label="Menu">${ic('menu')}</button><form data-f="search" role="search"><input type="search" id="sq" name="q" placeholder="Search" aria-label="Search" value="${n==='search'?esc(S.query):''}"></form>${S.timer?`<a class="btn small" href="#timer" id="tmini">${clockT(timerMs())}</a>`:''}<a class="btn iconb" href="#news" aria-label="Announcements${nt?`, ${nt} new`:''}">${ic('bell')}${nt?`<span class="dot">${nt}</span>`:''}</a>${S.admin?`<button class="small vw${S.asStudent?' pri':''}" data-a="asStudent">${S.asStudent?'Back to admin':'See as student'}</button>`:''}</div><main id="main" tabindex="-1">${S.err?`<div class="empty" style="margin-bottom:16px"><b>${esc(S.err)}</b></div>`:''}${html}</main><footer class="foot">${legalNav()}</footer></div></div>`;$('.side').scrollTop=sc}
-  if(moved){scrollTo(0,0);document.title=$('.home')?site().title:($('h1')?.textContent||'Home')+' | '+site().title}
+  if(moved){scrollTo(0,0);document.title=$('.home')?T0:($('h1')?.textContent||'Home')+' | '+site().title}
   const root=$('main')||app;typeset(root);FIG.mount(root);if(html!==null&&f&&R[n]&&!(ADMINR.has(n)&&!isAdmin()))try{R[n](root,a)}catch(e){console.error(e)}}
 let dt;const later=()=>{clearTimeout(dt);dt=setTimeout(()=>draw(),60)};
 addEventListener('hashchange',()=>SPACE.into(()=>draw(true)));
@@ -113,7 +113,7 @@ Object.assign(A,GACT);
 const h=self.claude?.hot;h?.snapshot?.(()=>{const f=$('#dlg form[data-f=item]');let form=null;if(ED&&f&&$('#dlg').open)try{form=readForm(f)}catch{}const vals={};$$('main input[id],main textarea[id]').forEach(e=>{if(!['file','checkbox','radio','range'].includes(e.type))vals[e.id]=e.value});return{form,vals,asStudent:S.asStudent,at:location.hash}});
 async function boot(old={}){
   S.asStudent=!!old.asStudent;try{S.timer=JSON.parse(ls.get('timer'))}catch{}if(S.timer?.run&&Date.now()-S.timer.from>6e5){S.timer.run=false;S.timer.ms+=6e5}
-  try{(await (await fetch('seed.json?v=1798085956')).json()).forEach(x=>S.seed.set(x.id,x))}catch(e){S.err='The starter courses couldn’t load. Reload the page to try again.'}
+  try{(await (await fetch('seed.json?v=1798089976')).json()).forEach(x=>S.seed.set(x.id,x))}catch(e){S.err='The starter courses couldn’t load. Reload the page to try again.'}
   rebuild();draw(true);
   const use=self.APEX?.use||self.claude?.use?.bind(self.claude);if(!use){S.ready=true;S.err='Saving isn’t available right now.';return draw(true)}
   const slow=setTimeout(()=>{S.err='Your saved data is taking a while. Starter content is shown for now.';later()},10000);
