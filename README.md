@@ -2,7 +2,7 @@
 Science courses, practice questions and exam prep. Plain HTML, CSS and JavaScript with Supabase for accounts, data and files. No build step.
 
 ## Setup
-1. Create a Supabase project and run `supabase/migrations/0001_apex.sql`.
+1. Create a Supabase project and run the files in `supabase/migrations` in order.
 2. Put the project URL and publishable (public) key in `config.js`. Never use the secret or service_role key there.
 3. Host this folder. On GitHub Pages: Settings, Pages, Deploy from a branch, main, root.
 4. In Supabase, Authentication, URL Configuration: set the site URL and redirect URL to the site's address.

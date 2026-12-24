@@ -8,7 +8,7 @@ const mode=()=>ls.get('mode')||'dark';
 function applyMode(){const m=mode();document.documentElement.dataset.mode=m==='auto'?((document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'))):m}
 applyMode();
 const typeset=r=>{if(window.renderMathInElement)$$('.math',r).concat(r.matches?.('.math')?[r]:[]).forEach(e=>{try{renderMathInElement(e,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','textarea','select','option','input']})}catch{}})};
-const route=()=>{if(/access_token=|error=/.test(location.hash))return['home',[]];const p=decodeURIComponent(location.hash.slice(1)||'home').split('-');return [p[0],p.slice(1)]};
+const route=()=>{if(/access_token=|error=/.test(location.hash))return['home',[]];let h=location.hash.slice(1)||'home';try{h=decodeURIComponent(h)}catch{h='home'}const p=h.split('-');return [p[0],p.slice(1)]};
 function go(h){if(location.hash==='#'+h)draw(true);else location.hash=h}
 let shown='';
 function draw(force){
@@ -113,7 +113,7 @@ Object.assign(A,GACT);
 const h=self.claude?.hot;h?.snapshot?.(()=>{const f=$('#dlg form[data-f=item]');let form=null;if(ED&&f&&$('#dlg').open)try{form=readForm(f)}catch{}const vals={};$$('main input[id],main textarea[id]').forEach(e=>{if(!['file','checkbox','radio','range'].includes(e.type))vals[e.id]=e.value});return{form,vals,asStudent:S.asStudent,at:location.hash}});
 async function boot(old={}){
   S.asStudent=!!old.asStudent;try{S.timer=JSON.parse(ls.get('timer'))}catch{}if(S.timer?.run&&Date.now()-S.timer.from>6e5){S.timer.run=false;S.timer.ms+=6e5}
-  try{(await (await fetch('seed.json?v=1798080214')).json()).forEach(x=>S.seed.set(x.id,x))}catch(e){S.err='The starter courses couldn’t load. Reload the page to try again.'}
+  try{(await (await fetch('seed.json?v=1798082911')).json()).forEach(x=>S.seed.set(x.id,x))}catch(e){S.err='The starter courses couldn’t load. Reload the page to try again.'}
   rebuild();draw(true);
   const use=self.APEX?.use||self.claude?.use?.bind(self.claude);if(!use){S.ready=true;S.err='Saving isn’t available right now.';return draw(true)}
   const slow=setTimeout(()=>{S.err='Your saved data is taking a while. Starter content is shown for now.';later()},10000);
@@ -126,8 +126,8 @@ async function boot(old={}){
   const col=(k,p,set)=>db.collection(p).onSnapshot(s=>{set(s.docs.map(d=>({...clone(d.data()),id:d.id})));if(!s.metadata.fromCache)got(k);else later()},bad(k));
   const asMap=l=>new Map(l.map(x=>[x.id,x]));
   col('pub','pub',l=>{S.pubRaw=asMap(l);rebuild()});if(S.admin)col('items','items',l=>{S.itemsRaw=asMap(l);rebuild()});
-  col('qa','qa',l=>S.qa=l);col('rep','replies',l=>S.replies=asMap(l));
-  if(S.uid){const u=S.uid;db.doc('students/'+u).onSnapshot(s=>{S.me=s.exists?clone(s.data()):null;if(!s.metadata.fromCache)got('me');else later()},bad('me'));
-   col('att',`students/${u}/attempts`,l=>S.attempts=l);col('ses',`students/${u}/sessions`,l=>S.sessions=l);col('sub',`students/${u}/subs`,l=>S.subs=l);col('gr',`grading/${u}/g`,l=>S.grades=asMap(l));col('mine','data/users/'+u,l=>S.mine=l)}
+  col('qa','qa',l=>S.qa=l.map(tidy.qa));col('rep','replies',l=>S.replies=asMap(l));
+  if(S.uid){const u=S.uid;db.doc('students/'+u).onSnapshot(s=>{S.me=s.exists?tidy.person(clone(s.data())):null;if(!s.metadata.fromCache)got('me');else later()},bad('me'));
+   col('att',`students/${u}/attempts`,l=>S.attempts=l.map(tidy.attempt));col('ses',`students/${u}/sessions`,l=>S.sessions=l.map(tidy.session));col('sub',`students/${u}/subs`,l=>S.subs=l.map(tidy.sub));col('gr',`grading/${u}/g`,l=>S.grades=asMap(l));col('mine','data/users/'+u,l=>S.mine=l)}
 }
 h?.ready?h.ready(d=>boot(d||{})):boot(h?.data||{});

@@ -1,6 +1,8 @@
 // Independent hosting: Supabase accounts, database and files behind the same calls the app uses.
+// Never run inside another site's frame, where clicks could be hijacked.
+if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href}catch{}throw new Error('Apex Review can’t be opened inside another page.')}
 const CFG=window.APEX_CONFIG||{},SB=CFG.url&&window.supabase?window.supabase.createClient(CFG.url,CFG.key,{auth:{flowType:'implicit',persistSession:true,detectSessionInUrl:true}}):null;
-{const linkErr=/error_description=([^&]+)/.exec(location.hash);if(linkErr)setTimeout(()=>{toast('That email link didn’t work. '+decodeURIComponent(linkErr[1].replace(/\+/g,' ')),true);location.hash='login'},900)}
+{const linkErr=/error_description=([^&]+)/.exec(location.hash);if(linkErr)setTimeout(()=>{toast('That email link didn’t work or has expired. Ask for a new one.',true);location.hash='login'},900)}
 const bad=e=>{throw{code:e.code==='42501'?'invalid_argument':/fetch/i.test(e.message)?'unavailable':'error',message:/row-level/.test(e.message)?'You don’t have permission to save this.':e.message}};
 const rpc=async(n,a)=>{const {data,error}=await SB.rpc(n,a);if(error)bad(error);return data};
 const freeze=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Object.freeze(o)}return o};
