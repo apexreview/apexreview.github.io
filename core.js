@@ -10,7 +10,7 @@ const tidy={
  attempt:a=>({...a,title:strOf(a.title,200)||'Quiz',status:a.status==='open'?'open':'done',course:cleanId(a.course),module:cleanId(a.module),mode:cleanId(a.mode),examId:cleanId(a.examId),exam:!!a.exam,held:!!a.held,start:numOr(a.start,0),end:numOr(a.end,0),limit:numOr(a.limit,0),i:numOr(a.i,0),flags:objOr(a.flags),ans:objOr(a.ans),qs:(Array.isArray(a.qs)?a.qs:[]).filter(q=>q&&cleanId(q.q)).slice(0,300).map(q=>({...q,q:cleanId(q.q),module:cleanId(q.module),course:cleanId(q.course),level:numOr(q.level,1),pts:numOr(q.pts,1),ok:numOr(q.ok)==null?null:Math.min(1,Math.max(0,+q.ok))}))}),
  session:s=>({...s,course:cleanId(s.course),module:cleanId(s.module),ms:numOr(s.ms,0),at:numOr(s.at,0)}),
  sub:s=>({...s,text:strOf(s.text),url:strOf(s.url,2000),at:numOr(s.at,0),late:!!s.late}),
- person:p=>({...p,name:strOf(p.name,60)||'Student',goalText:strOf(p.goalText,200),goal:numOr(p.goal,0),enrolled:objOr(p.enrolled),done:objOr(p.done),days:objOr(p.days),xp:nums(p.xp)}),
+ person:p=>({...p,name:strOf(p.name,60)||'Student',goalText:strOf(p.goalText,200),goal:numOr(p.goal,0),enrolled:objOr(p.enrolled),done:objOr(p.done),days:objOr(p.days),xp:nums(p.xp),watched:objOr(p.watched),path:objOr(p.path)}),
  qa:d=>({...d,name:strOf(d.name,60)||'Student',threads:(Array.isArray(d.threads)?d.threads:[]).filter(t=>t&&cleanId(t.id)&&strOf(t.text)).slice(0,50).map(t=>({id:cleanId(t.id),course:cleanId(t.course),text:strOf(t.text,1500),at:numOr(t.at,0)}))})};
 const day=(d=new Date())=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtD=t=>t?new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
@@ -28,7 +28,7 @@ const blob=f=>f&&/^[\w-]+$/.test(f.id||'')?(self.APEX?.files||'/_blob/')+f.id:''
 const PRE='#';
 const IC={game:'M7 8h10a4 4 0 0 1 4 4l.800 4.500a2.500 2.500 0 0 1-4.500 1.800L15.500 16h-7l-1.800 2.300a2.500 2.500 0 0 1-4.500-1.800L3 12a4 4 0 0 1 4-4zM8 10.500v3M6.500 12h3M15 12h.01M17.500 11h.01',dash:'M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-3H4z',book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M19 19v2H6',find:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',play:'M4 5h16v14H4zM10 9l5 3-5 3z',star:'M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.200 9.400l6.100-.8z',quiz:'M9 9a3 3 0 1 1 4 2.800c-.7.300-1 .8-1 1.700M12 17h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',exam:'M7 3h10v18H7zM10 8h4M10 12h4M10 16h2',task:'M9 4h6v3H9zM6 6H5v15h14V6h-1M9 14l2 2 4-4',flask:'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.500 15h9',gauge:'M4 18a9 9 0 1 1 16 0M12 15l4-5',chart:'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',save:'M6 3h12v18l-6-4-6 4z',medal:'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9 14l-2 7 5-2 5 2-2-7',bell:'M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100',menu:'M4 7h16M4 12h16M4 17h16',users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0-1-5.800M18 15a6 6 0 0 1 4 6',chat:'M4 5h16v11H9l-5 4z',file:'M6 3h8l4 4v14H6zM14 3v4h4',more:'M12 6h.01M12 12h.01M12 18h.01',home:'M4 11l8-7 8 7v9H4zM10 20v-6h4v6',layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]||IC.book}"/></svg>`;
-const LOGO='<i class="lg shine" aria-hidden="true"><img src="apex-mark.webp?v=1798092909" alt=""></i>';
+const LOGO='<i class="lg shine" aria-hidden="true"><img src="apex-mark.webp?v=1798158293" alt=""></i>';
 const dnaPath=(n,k)=>'M'+Array.from({length:n*12+1},(_,i)=>`${i*6} ${(60+k*44*Math.sin(i/6*Math.PI/1.6)).toFixed(1)}`).join('L');
 const ART={biochem:['#0C4A60','#0A1E36'],biology:['#1B3F8F','#0A1836'],genchem:['#14507A','#0A1B38'],organic:['#123B7A','#0B1E40'],physics:['#23306E','#0B1838'],general:['#1E3A74','#0A1B38']};
 const art=k=>`<img class="pic" src="art-${ART[k]?k:'general'}.jpg" alt="" loading="lazy">`;
@@ -81,7 +81,7 @@ const childrenOf=x=>{const k=x.kind;return [...S.master.values()].filter(y=>y.id
 // --- student record ---
 const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')merge(a[k],b[k]);else a[k]=b[k]}return a};
 async function patchMe(p){if(!S.me)throw{message:'Set up your student profile first.'};S.me=merge(clone(S.me),clone(p));await put('students/'+S.uid,p,'update')}
-const enrolled=id=>!!S.me?.enrolled?.[id];
+const enrolled=id=>!!S.me&&(id==='cbc'||!!S.me.enrolled?.[id]);
 const XP={lesson:20,check:30,improve:25,assignment:40,module:60,weak:15,exam:80};
 const LV=[[0,'Academic Rookie'],[150,'Knowledge Explorer'],[400,'Concept Builder'],[900,'Science Specialist'],[1800,'Academic Strategist'],[3200,'Science Master']];
 const xpTotal=(m=S.me)=>Object.values(m?.xp||{}).reduce((a,b)=>a+b,0);
