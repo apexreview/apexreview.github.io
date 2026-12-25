@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Lobbi</title><meta name="apple-mobile-web-app-title" content="Lobbi">
+<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0c0f11">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;connect-src https://bqzrzwlmuebgwqjkkzpu.supabase.co;img-src data:;base-uri 'none';form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0c0f11;--p:#161b1f;--p2:#222a30;--line:#323c44;--ink:#f3f6f8;--mut:#a3b0ba;--ac:#5b95ff;--red:#ff8178;--ok:#79d3b0;--wait:#e9c46a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;background:none;padding:0}
+h1,h2,h3,p{margin:0;font-weight:600}p{font-weight:400}h2{font-size:21px;line-height:1.2}h3{font-size:17px}small{font-size:14px;color:var(--mut)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.pri{background:var(--ac);color:#061024;font-weight:600;border-radius:12px;padding:10px 18px}.pri:disabled{background:var(--p2);color:var(--mut)}
+.sec{background:var(--p2);border-radius:12px;padding:10px 16px;font-weight:500}.lnk{color:var(--mut);text-decoration:underline;padding:0 6px;font-size:15px}
+.wrap{padding:18px 16px 48px}
+#nav{display:flex;gap:4px;padding:8px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+#nav button{flex:1;border-radius:10px;color:var(--mut);font-weight:500}#nav [aria-pressed=true]{background:var(--p2);color:var(--ink)}#nav b{color:var(--ac);margin-left:6px}
+main section{display:none}body[data-v=guest] #guest,body[data-v=staff] #staff,body[data-v=owner] #owner{display:block}
+@media(min-width:960px){main{max-width:1000px;margin:auto}.wrap{padding-inline:28px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-role="load">
+<style>
+#lg{display:none;min-height:100vh;padding:40px 20px;max-width:460px;margin:auto;align-content:center;gap:4px}#lg h1{font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:4px 0 12px}body[data-role=login] #lg{display:grid}body[data-role=login] main,body[data-role=login] #nav,body[data-role=load] main,body[data-role=load] #nav{display:none}.err{color:var(--red);margin-top:12px}.err:empty{display:none}
+#nav .rl{flex:1;align-self:center;font-weight:500}#nav button.out{flex:none;padding:0 12px;font-size:15px}
+body[data-role=guest] #nav{display:none}
+@media(min-width:960px){#guest{max-width:520px;margin:auto}}
+</style>
+<form id="lg"></form>
+<p id="off" role="status" hidden style="background:#74302c;padding:10px 16px;text-align:center">No connection. Trying again.</p>
+<nav id="nav" aria-label="View"></nav>
+<main>
+<section id="guest"><style>
+#gate{display:none;padding:14vh 20px 40px;gap:14px}#gate h1{font-size:40px;line-height:1.05;letter-spacing:-.03em}#gate input{width:100%;height:112px;border-radius:20px;border:1px solid var(--line);background:var(--p);text-align:center;font-size:64px;font-weight:600;letter-spacing:.04em}#gate input::placeholder{color:#4a5761}#gate button{min-height:54px;font-size:17px}#rer{color:var(--red)}#rer:empty{display:none}
+body[data-room=""] #gate{display:grid}body[data-room=""] #gw{display:none}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px}.top h1{font-size:40px;line-height:1;letter-spacing:-.03em}.top div:last-child{text-align:right}.top strong{display:block;font-size:20px;font-weight:600;line-height:1.2}
+#room{display:block;width:calc(100% + 32px);margin:6px -16px 0}#room .pin{cursor:pointer}#room .pin:focus-visible{outline:none}#room .pin:focus-visible rect{stroke:#fff;stroke-width:2}
+@keyframes pu{50%{opacity:.25}}.pu{animation:pu 1.6s infinite}
+#ask{display:flex;gap:8px;background:var(--p);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 16px}#ask input{flex:1;border:0;background:none;outline:none;font-size:16px}#ask:focus-within{border-color:var(--ac)}
+#hits{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#hits button{background:var(--p2);border:1px solid var(--ac);border-radius:99px;padding:6px 14px;font-size:15px}
+#tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-top:22px}#tabs button{color:var(--mut);font-weight:500;border-bottom:2px solid transparent}#tabs [aria-selected=true]{color:var(--ink);border-color:var(--ac)}
+#sv button{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;gap:12px;min-height:62px;border-bottom:1px solid var(--p2)}#sv small{display:block}#sv i{color:var(--mut);font-style:normal;font-size:22px}
+.my{background:var(--p);border-radius:16px;padding:14px 16px;margin-top:10px}.my .r{display:flex;justify-content:space-between;gap:10px;align-items:center}.trk{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0 8px}.trk i{height:4px;border-radius:9px;background:var(--line)}.trk .on{background:var(--c)}
+</style><form id="gate"><small class="mn"></small><h1>What's your room number?</h1><input id="rno" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Room number" aria-describedby="rer" placeholder="101"><p id="rer" role="alert"></p><button class="pri">Continue</button><small>It's on your door.</small></form>
+<div class="wrap" id="gw">
+<div class="top"><div><small class="mn"></small><h1 id="rn"></h1><button class="lnk" id="chg" data-a="chg" style="padding:0">Change room</button></div><div id="co"></div></div>
+<svg id="room" viewBox="0 0 360 292" role="group" aria-label="Your room. Tap what you need help with."></svg>
+<form id="ask"><input id="q" autocomplete="off" maxlength="200" aria-label="Tell us what you need" placeholder="Tell us what you need"><button class="pri">Send</button></form><div id="hits" aria-live="polite"></div>
+<div id="mine" aria-live="polite"></div>
+<div id="tabs" role="tablist" aria-label="Department"></div><div id="sv" role="tabpanel"></div>
+<p style="margin-top:18px"><small>Emergency? Call 911 first, then the front desk.</small></p><p style="margin-top:10px"><small>Powered by Lobbi</small></p>
+</div></section>
+<section id="staff"><style>
+
+.asg{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mut)}.asg select{font:inherit;font-size:16px;color:var(--ink);background:var(--p2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:4px 10px}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-radius:16px;overflow:hidden;margin:14px 0 22px}.kp div{background:var(--p);padding:14px 16px}.kp b{display:block;font-size:32px;font-weight:600;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}@media(max-width:600px){.kp div{padding:12px}.kp b{font-size:26px}}
+#grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0 6px}#grid button{border-radius:10px;background:var(--p);font-weight:500;border:1px solid transparent}#grid .o{background:#24416f}#grid .w{background:#5c4a1c}#grid .u{background:#74302c}#grid [aria-pressed=true]{border-color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut)}.key i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:6px}
+#fil[hidden]{display:none!important}#fil{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 4px}#fil button{border-radius:99px;padding:4px 14px;font-size:15px;background:var(--p);color:var(--mut)}#fil [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rq{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}.rq>b{font-size:26px;font-weight:600;line-height:1.1}.rq p{font-weight:500;overflow-wrap:anywhere}.rq .a{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.rq .n{color:var(--mut);overflow-wrap:anywhere}
+.fee{display:flex;align-items:center;background:var(--p2);border-radius:12px}.fee button{width:44px;font-size:20px}.fee output{min-width:48px;text-align:center;font-weight:600}
+</style><div class="wrap" id="sw2"><h2 id="sh"></h2><div class="kp" id="kp"></div><h3>Rooms</h3><div id="grid"></div><div class="key"><span><i style="background:#24416f"></i>Open request</span><span><i style="background:#5c4a1c"></i>Needs approval</span><span><i style="background:#74302c"></i>Urgent</span></div><div id="fil" role="group" aria-label="Filter"></div><div id="list" aria-live="polite"></div></div></section>
+<section id="owner"><style>
+.big{font-size:64px;font-weight:600;line-height:1;letter-spacing:-.04em;margin:14px 0 6px}#owner h3{margin:32px 0 8px}.br{display:grid;grid-template-columns:120px minmax(0,1fr) 64px;gap:12px;align-items:center;padding:7px 0}.br span{height:14px;background:var(--p2);border-radius:5px;overflow:hidden}.br i{display:block;height:100%;background:var(--ac)}.br b{text-align:right;font-weight:600}
+</style><div class="wrap" id="own"></div></section>
+<section id="setup"><style>
+body[data-v=setup] #setup{display:block}#setup form{max-width:560px}#setup h2{margin:34px 0 6px}#setup h2:first-child{margin-top:0}.two2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.tm{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:10px 0;max-width:640px}.tm small{display:block}.tm div{display:flex;gap:8px}
+#qrs{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0}#qrs figure{margin:0;background:#fff;color:#0c0f11;border-radius:16px;padding:20px;width:270px;text-align:center;font-weight:600;font-size:20px;line-height:1.25}#qrs svg{width:100%;display:block;margin-bottom:12px}#qrs small{display:block;color:#40505b;font-weight:400;margin-top:4px}
+@media print{body{background:#fff}#nav,#setup form,#team,#setup h2,#setup p,#setup .pri{display:none!important}#qrs figure{width:340px;break-inside:avoid;border:1px solid #999}}
+</style><div class="wrap" id="stp"></div></section>
+</main>
+<style>
+dialog{width:min(480px,100%);max-width:100%;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:var(--p);color:var(--ink);padding:22px 20px 26px;max-height:90%}dialog::backdrop{background:#000a}@media(min-width:600px){dialog{margin:auto;border-radius:24px}}
+dialog h2{font-size:26px}.x{display:flex;justify-content:space-between;align-items:start;gap:12px}.x button{width:44px;font-size:24px;margin:-8px -8px 0 0}
+.op{display:grid;gap:8px;margin-top:16px}.op button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--p2);border-radius:12px;padding:10px 16px;min-height:52px;border:2px solid transparent}.op [aria-pressed=true]{border-color:var(--ac)}.op span{color:var(--mut)}
+.rd{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px;font-size:46px;font-weight:600;letter-spacing:-.03em;line-height:1}.rd span{font-size:24px;letter-spacing:0}
+.sc{display:grid;grid-template-columns:repeat(4,1fr);margin-top:18px;position:relative}.sc::before{content:"";position:absolute;left:12.5%;right:12.5%;top:12px;height:3px;background:var(--line)}.sc button{position:relative;padding-top:30px;font-weight:500;font-size:15px}.sc button::before{content:"";position:absolute;top:3px;left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:var(--p);border:3px solid var(--mut)}.sc [aria-pressed=true]::before{background:var(--ac);border-color:#fff}.sc small{display:block}
+.vt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.two{grid-template-columns:1fr 1fr}.vt button{background:var(--p2);border-radius:12px;border:2px solid transparent;min-height:48px;font-weight:500}.vt [aria-pressed=true]{border-color:var(--ac)}
+.fld{display:block;width:100%;background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-top:6px;min-height:48px;font-size:16px}.lb{display:block;margin-top:18px;font-weight:500}
+.qt{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--p2);min-height:56px}.hint{margin-top:14px;color:var(--mut);font-size:15px}
+#go{width:100%;min-height:54px;margin-top:18px;font-size:17px}
+</style><dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),DP={desk:'Front desk',house:'Housekeeping',maint:'Maintenance'},_=0;let FEE=25,NIGHT=0,INFO={},OFF=false;
+const W=['As soon as possible','11 AM to 1 PM','1 PM to 3 PM','Tomorrow'];
+const V={
+late:{d:'desk',n:'Late checkout',get s(){return `Free until 12 PM, then $${FEE} an hour`},k:'late checkout check out later leave extend hour'},
+stay:{d:'desk',n:'Stay another night',get s(){return NIGHT?`$${NIGHT} a night`:'Ask if your room is open'},k:'another night stay longer extra night book'},
+van:{d:'desk',n:'Shuttle ride',s:'Leaves at the top of every hour',k:'shuttle van ride airport bus pickup'},
+key:{d:'desk',n:'New key card',s:'Lost it or it stopped working',q:'What happened?',o:['Lost it',"Card won't open the door",'Need an extra card'],k:'key card lost locked'},
+wifi:{d:'desk',n:'Wi-Fi help',s:'Password or slow internet',q:"What's going on?",o:['Need the password',"Won't connect",'Too slow'],k:'wifi wi-fi internet password'},
+noise:{d:'desk',n:'Noise complaint',s:"We won't say who reported it",q:'Where is it coming from?',o:['Next door','Above me','Hallway','Outside'],u:1,k:'noise noisy loud music party yelling'},
+bill:{d:'desk',n:'Bill or receipt',s:'Get a copy or ask about a charge',q:'What do you need?',o:['Text me my receipt','Question about a charge','Pay with cash'],k:'bill receipt charge pay cash deposit'},
+msg:{d:'desk',n:'Message the front desk',s:'Ask anything',k:'question call desk'},
+sup:{d:'house',n:'Towels and supplies',s:'Towels, pillows, soap, toilet paper',k:'towel towels pillow pillows blanket soap shampoo toilet paper supplies'},
+clean:{d:'house',n:'Clean my room',s:'Pick a time that works',q:'When should we come?',o:W,k:'clean cleaning housekeeping dirty vacuum'},
+sheet:{d:'house',n:'Change the sheets',s:'Fresh bedding',q:'When should we come?',o:W,k:'sheet sheets bed bedding stain'},
+trash:{d:'house',n:'Take out the trash',s:'Leave it by the door',k:'trash garbage'},
+toilet:{d:'maint',n:'Toilet problem',s:'Clogged, overflowing, or running',q:"What's wrong with it?",o:['Clogged, send someone','Just bring a plunger','Overflowing now',"Won't stop running"],u:1,k:'toilet clog clogged plunger overflow flush bathroom'},
+water:{d:'maint',n:'Shower or sink',s:'No hot water, leak, slow drain',q:"What's wrong?",o:['No hot water','Leaking','Slow drain'],k:'shower sink hot water leak leaking drain'},
+tv:{d:'maint',n:'TV not working',s:'Power, channels, or remote',q:"What's it doing?",o:["Won't turn on",'No channels',"Remote doesn't work"],k:'tv television remote channel channels'},
+ac:{d:'maint',n:'AC or heat',s:'Too hot, too cold, or loud',q:"What's wrong?",o:['Room is too hot','Room is too cold',"Won't turn on",'Too loud or leaking'],k:'ac air conditioner heat heater hot cold freezing'},
+light:{d:'maint',n:'Lights or outlets',s:'Bulb out or no power',q:"What's wrong?",o:['A light is out','An outlet is dead','No power at all'],k:'light lights lamp bulb outlet power'},
+lock:{d:'maint',n:'Door or lock',s:"Won't lock or won't open",q:"What's wrong?",o:["Door won't lock","Door won't open",'Window problem'],u:1,k:'door lock window'}};
+let TM={};
+const SUP=['Bath towels','Hand towels','Pillows','Blankets','Toilet paper','Soap and shampoo'],one=n=>n.toLowerCase().replace('towels','towel').replace('pillows','pillow').replace('blankets','blanket');
+const SB='https://bqzrzwlmuebgwqjkkzpu.supabase.co/rest/v1/rpc/',KEY='sb_publishable_pqvjYh_xlDekacryt_60rQ_jkSC5EsP';
+const M=(new URLSearchParams(location.search).get('m')||'motel-1').toLowerCase().replace(/[^a-z0-9-]/g,'');
+const mem={get(k){try{return localStorage.getItem('rr-'+k)||''}catch{return this[k]||''}},set(k,v){this[k]=v;try{v?localStorage.setItem('rr-'+k,v):localStorage.removeItem('rr-'+k)}catch{}}};
+let G=mem.get('guest');if(G.length<32){G=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');mem.set('guest',G)}
+let TK=mem.get('staff-'+M);
+async function rpc(fn,a){let q;try{q=await fetch(SB+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a)})}catch{throw Error('offline')}
+ const t=await q.text(),j=t?JSON.parse(t):null;if(!q.ok)throw Error(j?.message||'server');return j}
+const row=(x,me)=>({id:x.id,room:x.room||S.room,k:x.kind,w:x.what,t:x.note,fee:x.fee||0,s:x.status,ap:x.needs_ok,ok:x.result=='approved',no:x.result=='declined',by:x.assigned_to,at:+new Date(x.created_at),end:x.done_at?+new Date(x.done_at):0,me,vt:x.kind=='van'?x.what.split(', ').at(-2):''});
+let S={role:'load',room:'',sid:'',v:'guest',tab:'desk',f:'all',rm:'',rs:[],gs:[],team:[],fees:{}},RM=[];
+const mine=r=>r.me,urg=r=>!!(r.s<2&&V[r.k].u&&r.w!='Just bring a plunger'),mins=t=>Math.max(0,Math.round((Date.now()-t)/6e4)),avg=a=>a.length?Math.round(a.reduce((x,r)=>x+(r.end-r.at)/6e4,0)/a.length):0;
+const tops=()=>{const d=new Date(Date.now()+6e5);return [1,2,3,4,5,6].map(i=>{const e=new Date(d);e.setHours(d.getHours()+i,0,0,0);return (e.getHours()+11)%12+1+(e.getHours()<12?' AM':' PM')})};
+const h12=m=>`${(Math.floor(m/60)+11)%12+1}:${String(m%60).padStart(2,'0')} ${m<720?'AM':'PM'}`,feeAt=m=>Math.max(0,Math.ceil((m-720)/60))*FEE,money=n=>n?'+$'+n:'Free';
+const line=r=>r.k=='msg'?'Message':r.k=='late'?`Late checkout, ${r.w}`:r.k=='sup'?r.w:V[r.k].n+(r.w?': '+r.w:'');
+// room drawing
+const X=(x,y,z=0)=>[(164+(x-y)*17.2).toFixed(1),(112+(x+y)*9.4-z*19).toFixed(1)].join(),pg=(a,f,e='')=>`<path d="M${a.map(p=>X(...p)).join('L')}Z" fill="${f}" ${e}/>`;
+const bx=(x,y,z,a,b,c,t,l,r)=>pg([[x,b,z],[a,b,z],[a,b,c],[x,b,c]],l)+pg([[a,y,z],[a,b,z],[a,b,c],[a,y,c]],r)+pg([[x,y,c],[a,y,c],[a,b,c],[x,b,c]],t);
+const ROOM=pg([[0,0],[10,0],[10,8],[0,8]],'#1b2227')+pg([[0,0,0],[0,8,0],[0,8,5],[0,0,5]],'#20292f')+pg([[0,0,0],[10,0,0],[10,0,5],[0,0,5]],'#29343b')
++pg([[2.6,1.2],[9,1.2],[9,5.6],[2.6,5.6]],'#26333d')
++pg([[.5,0,0],[1.9,0,0],[1.9,0,3.6],[.5,0,3.6]],'#3d4d58')+pg([[1.55,0,1.6],[1.75,0,1.6],[1.75,0,2],[1.55,0,2]],'#fff')
++pg([[7.3,0,1.7],[9.6,0,1.7],[9.6,0,4.2],[7.3,0,4.2]],'#0f2747','stroke="#5a6d7a" stroke-width="2"')+pg([[7.3,0,2.1],[8.2,0,1.7],[9,0,1.7],[7.3,0,3.4]],'#ffffff14')
++bx(7.4,0,0,9.5,.7,1.1,'#93a4b0','#6f808c','#5a6a75')+bx(2.9,0,0,6.5,.3,2,'#53636e','#44525c','#38444d')
++bx(3,.3,0,6.4,4.4,.8,'#e8edf0','#8795a0','#6d7a84')+bx(3,1.7,.8,6.4,4.4,.95,'#7ba7f0','#4c78c2','#3c62a3')+bx(3.2,.5,.8,4.55,1.4,1.15,'#fff','#c3ccd2','#aab5bc')+bx(4.85,.5,.8,6.2,1.4,1.15,'#fff','#c3ccd2','#aab5bc')
++bx(6.6,.1,0,7.25,.8,1,'#53636e','#44525c','#38444d')+bx(6.85,.3,1,7,.45,1.6,'#ccc','#aaa','#888')+bx(6.65,.15,1.6,7.2,.65,2.2,'#fff3cf','#f3dfa3','#d9c383')
++bx(0,1.9,0,.9,5,1,'#53636e','#44525c','#38444d')+pg([[.1,2.2,1.4],[.1,4.8,1.4],[.1,4.8,3.2],[.1,2.2,3.2]],'#070a0c','stroke="#5a6d7a" stroke-width="1.5"')+pg([[.1,2.4,1.6],[.1,4.6,1.6],[.1,4.6,3],[.1,2.4,3]],'#17427f')
++pg([[0,5.6,0],[3.2,5.6,0],[3.2,5.6,3.4],[0,5.6,3.4]],'#9fc3e02b','stroke="#7d93a3" stroke-width="1"')
++pg([[0,5.6],[3.2,5.6],[3.2,8],[0,8]],'#33414a')+bx(0,6.9,2.1,.5,7.9,2.7,'#fff','#d4dce1','#b9c4cb')+bx(.1,5.95,0,.5,6.75,1.6,'#fff','#c9d2d8','#aeb9c1')+bx(.5,6,0,1.35,6.7,.8,'#fff','#c9d2d8','#aeb9c1');
+const PIN=[['Door',1.2,0,4.4,['lock','key'],-8,-2],['Lights',6.9,.4,2.9,['light'],-2,-4],['AC',8.4,.3,1.4,['ac'],14,4],['Bed',4.7,3,1,['sheet','clean'],8,6],['TV',.1,3.5,2.6,['tv'],-6,0],['Towels',.3,7.4,3.3,['sup'],-2,0],['Toilet',.9,6.4,.6,['toilet','water'],16,14]];
+let F=null;
+function pins(){const a=S.gs.filter(r=>mine(r)&&r.s<2);return PIN.map(([n,x,y,z,ks,dx,dy])=>{const [px,py]=X(x,y,z).split(',').map(Number),w=n.length*7.4+26,cx=Math.min(356-w/2,Math.max(4+w/2,px+dx)),cy=py+dy,on=a.some(r=>ks.includes(r.k));return `<g class="pin" id="pin-${n}" role="button" tabindex="0" data-a="pin" data-k="${ks}" aria-label="${n}${on?', request open':''}"><rect x="${cx-w/2-4}" y="${cy-20}" width="${w+8}" height="40" fill="#0000"/><rect x="${cx-w/2}" y="${cy-12}" width="${w}" height="24" rx="12" fill="${on?'#5b95ff':'#0c0f11e6'}" stroke="${on?'#5b95ff':'#7d8f9b'}"/><circle class="${on?'pu':''}" cx="${cx-w/2+11}" cy="${cy}" r="3.5" fill="${on?'#061024':'#5b95ff'}"/><text x="${cx+6}" y="${cy+4.5}" text-anchor="middle" font-size="13" font-weight="500" fill="${on?'#061024':'#f3f6f8'}">${n}</text></g>`}).join('')}
+function draw(){
+ const foc=document.activeElement?.id,T=S.rs,op=T.filter(r=>r.s<2),dv=S.v,done=T.filter(r=>r.s==2&&r.k!='late');
+ document.body.dataset.v=dv;document.body.dataset.role=S.role;document.body.dataset.room=S.room;document.querySelectorAll('.mn').forEach(e=>e.textContent=INFO.name||'');document.title=(op.length&&S.role!='guest'?`(${op.length}) `:'')+(INFO.name?INFO.name+' | Lobbi':'Lobbi');$('rn').textContent='Room '+S.room;
+ $('nav').innerHTML=(S.role=='staff'?`<span class="rl">${esc(S.name)}, ${DP[S.dept]}</span>`:[['staff','Tasks'],['owner','Reports'],['setup','Setup'],['guest','Guest']].map(([k,n])=>`<button id="v-${k}" data-a="v" data-k="${k}" aria-pressed="${dv==k}">${n}${k=='staff'&&op.length?`<b>${op.length}</b>`:''}</button>`).join(''))+'<button class="out" id="out" data-a="out">Sign out</button>';
+ const lt=S.gs.filter(r=>mine(r)&&r.k=='late').pop(),set=lt?.s==2&&lt.ok;
+ $('co').innerHTML=`<small>${lt?.s==0?'Asked for '+lt.w:'Checkout'}</small><strong>${set?lt.w:'11:00 AM'}</strong>`;
+ $('room').innerHTML=ROOM+pins();
+ const my=S.gs.filter(mine).reverse();
+ $('mine').innerHTML=my.length?'<h3 style="margin-top:24px">Your requests</h3>'+my.map(r=>{const no=r.no,c=no?'var(--red)':r.ap&&!r.s?'var(--wait)':r.s==2?'var(--ok)':'var(--ac)';
+  const st=r.k=='late'?(no?`Not approved. Checkout is still ${r.was||'11:00 AM'}.`:r.s==2?(r.fee?`Approved. $${r.fee} will be added to your bill.`:'Confirmed. No charge.'):`Waiting for approval, about $${r.fee}`):r.k=='van'&&!no?(r.s==2?`Confirmed. Be in the lobby 5 minutes before ${r.vt}.`:'Waiting for the front desk to confirm'):r.ap&&r.s==0?'Waiting for approval':no?'Not approved. Please call the front desk.':[`Sent to ${DP[V[r.k].d].toLowerCase()}`,'Someone is on it',r.ap?'Approved':'Done'][r.s];
+  return `<div class="my"><div class="r"><b>${esc(line(r))}</b></div>${r.t?`<small>${esc(r.t)}</small>`:''}<div class="trk" style="--c:${c}" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<=r.s?'on':''}"></i>`).join('')}</div><div class="r"><small>${st}</small>${r.s==0?`<button class="lnk" id="x${r.id}" data-a="del" data-id="${r.id}">Cancel</button>`:''}</div></div>`}).join(''):'';
+ $('tabs').innerHTML=Object.keys(DP).map(k=>`<button role="tab" id="t-${k}" data-a="tab" data-k="${k}" aria-selected="${S.tab==k}">${DP[k]}</button>`).join('');
+ $('sv').innerHTML=Object.keys(V).filter(k=>V[k].d==S.tab).map(k=>`<button id="s-${k}" data-a="open" data-k="${k}"><span>${V[k].n}<small>${V[k].s}</small></span><i aria-hidden="true">›</i></button>`).join('');
+ // staff
+ const own=S.role=='staff',B=S.rs.slice(),bo=B.filter(r=>r.s<2),bd=B.filter(r=>r.s==2&&r.k!='late'),ap=bo.filter(r=>r.ap);
+ $('sh').textContent=own?S.name+"'s tasks":'Everyone\'s tasks';$('fil').hidden=own;
+ $('kp').innerHTML=[[bo.length,'open now'],[ap.length,'need approval'],[bd.length?avg(bd)+' min':'None','average finish']].map(a=>`<div><b>${a[0]}</b><small>${a[1]}</small></div>`).join('');
+ $('grid').innerHTML=RM.map(n=>{const a=bo.filter(r=>r.room==n),c=a.some(urg)?'u':a.some(r=>r.ap)?'w':a.length?'o':'';return `<button id="r-${n}" class="${c}" data-a="rm" data-k="${n}" aria-pressed="${S.rm==n}" aria-label="Room ${n}${c?', '+{u:'urgent',w:'needs approval',o:'open request'}[c]:''}">${n}</button>`}).join('');
+ $('fil').innerHTML=[['all','All'],['ap','Approvals'],...Object.entries(TM).filter(a=>a[1][2]).map(([i,t])=>[i,esc(t[0])])].map(([k,n])=>`<button id="f-${k}" data-a="f" data-k="${k}" aria-pressed="${S.f==k}">${n}</button>`).join('');
+ const sh=B.filter(r=>(!S.rm||r.room==S.rm)&&(S.f=='all'||(S.f=='ap'?r.ap:r.by==S.f))),o2=sh.filter(r=>r.s<2).sort((a,b)=>urg(b)-urg(a)||a.at-b.at),d2=sh.filter(r=>r.s==2).sort((a,b)=>b.end-a.end);
+ const card=r=>{const m=mins(r.at),L=m>(urg(r)?10:20);return `<article class="rq"><b>${esc(r.room)}</b><div><p>${esc(line(r))}</p>${r.t?`<div class="n">"${esc(r.t)}"</div>`:''}<small>${urg(r)?'<span style="color:var(--red)">Urgent.</span> ':''}${DP[V[r.k].d]}, ${r.s==2?(r.no?'not approved':r.k=='late'?(r.fee?`confirmed, $${r.fee}`:'confirmed, no charge'):r.ap?'approved':`done in ${Math.max(1,Math.round((r.end-r.at)/6e4))} min`):(m<1?'just now':`waiting ${m} min`)+(L?', <span style="color:var(--red)">taking too long</span>':'')}</small><div class="a">${r.s==2?(r.k=='late'||r.ap?'':`<button class="lnk" id="b${r.id}" data-a="back" data-id="${r.id}">Reopen</button>`):r.ap?`${r.k=='late'?`<span class="fee"><button id="fm${r.id}" data-a="fee" data-x="-25" data-id="${r.id}" aria-label="Lower fee">−</button><output>$${S.fees[r.id]??r.fee}</output><button id="fp${r.id}" data-a="fee" data-x="25" data-id="${r.id}" aria-label="Raise fee">+</button></span>`:''}<button class="pri" id="g${r.id}" data-a="yes" data-id="${r.id}">Approve</button><button class="sec" id="n${r.id}" data-a="no" data-id="${r.id}">Decline</button>`:r.s?`<button class="pri" id="g${r.id}" data-a="go" data-id="${r.id}">Mark done</button><button class="lnk" id="b${r.id}" data-a="back" data-id="${r.id}">Undo</button>`:`<button class="pri" id="g${r.id}" data-a="go" data-id="${r.id}">I'm on it</button>`}</div>${own?'':r.s==2?`<small>Handled by ${esc(TM[r.by]?.[0]||'someone removed')}</small>`:`<label class="asg" for="as${r.id}">Assigned to <select id="as${r.id}" data-id="${r.id}">${TM[r.by]?'':'<option value="">Nobody yet</option>'}${Object.entries(TM).filter(([i,t])=>t[2]||i==r.by).map(([i,t])=>`<option value="${i}" ${i==r.by?'selected':''}>${esc(t[0])}</option>`).join('')}</select></label>`}</div></article>`};
+ $('list').innerHTML=(S.rm?`<p>Room ${S.rm} only <button class="lnk" id="clr" data-a="rm" data-k="${S.rm}">Show all rooms</button></p>`:'')+(o2.map(card).join('')||'<p style="padding:22px 0;color:var(--mut)">Nothing open here.</p>')+(d2.length?'<h3 style="margin-top:28px">Finished</h3>'+d2.map(card).join(''):'')+'';
+ // owner
+ const lp=T.filter(r=>r.k=='late'&&r.ok),sum=lp.reduce((a,r)=>a+r.fee,0),cnt={};T.forEach(r=>cnt[V[r.k].n]=(cnt[V[r.k].n]||0)+1);
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5),sp=Object.keys(DP).map(k=>[DP[k],avg(done.filter(r=>V[r.k].d==k))]),mx=Math.max(1,...sp.map(a=>a[1])),bar=(n,v,m,u)=>`<div class="br">${n}<span><i style="width:${v/m*100}%"></i></span><b>${v}${u}</b></div>`;
+ $('own').innerHTML=`<h2>Late checkout income, last 24 hours</h2><div class="big">$${sum}</div><p style="color:var(--mut)">From ${lp.filter(r=>r.fee).length} approved. Add these to the guests' bills yourself.</p><h3>Average time to finish a request</h3>${sp.map(a=>bar(a[0],a[1],mx,' min')).join('')}<h3>What guests ask for most</h3>${top.map(a=>bar(a[0],a[1],top[0][1],'')).join('')||'<p>No requests yet.</p>'}<p style="margin-top:26px"><small>Counts requests finished in the last 24 hours and anything still open.</small></p>`;
+ if(foc&&$(foc)&&!$('dlg').open)$(foc).focus({preventScroll:true});
+}
+function open(k,t=''){F={k,t,o:'',m:720,tm:'16:00',n:1,to:'Airport',vt:tops()[0],p:{},in:true,sw:false};sheet();$('dlg').open||$('dlg').showModal()}
+function sheet(){
+ const v=V[F.k],foc=document.activeElement?.id;let b='',go='Send request',ok=1,hint='';
+ if(F.k=='late'){const [hh,mm]=F.tm.split(':').map(Number),m=F.m||(hh*60+mm),bad=!F.m&&!(m>660&&m<=1260),fee=feeAt(m);
+  b=`<div class="rd">${bad?'Pick a time':h12(m)}<span>${bad?'':money(fee)}</span></div><div class="sc">${[720,780,840,900].map(x=>`<button id="c${x}" data-a="m" data-k="${x}" aria-pressed="${F.m==x}">${h12(x).replace(':00','')}<small>${money(feeAt(x))}</small></button>`).join('')}</div><div class="op"><button id="c0" data-a="m" data-k="0" aria-pressed="${!F.m}">Request a specific time<span>Needs approval</span></button></div>${F.m?'':`<label class="lb" for="tm">What time do you want to leave?</label><input class="fld" type="time" id="tm" value="${F.tm}" min="11:01" max="21:00">`}`;
+  hint=F.m?(fee?`$${FEE} for each hour after 12 PM. The front desk will confirm it.`:'Free. The front desk will confirm it.'):bad?'Choose a time between 11 AM and 9 PM.':`About $${fee}. The front desk will approve it and set the final price.`;ok=!bad;go=F.m?(fee?`Ask for ${h12(F.m)}, $${fee}`:'Ask for 12 PM'):'Send for approval'}
+ else if(F.k=='stay'){b=`<div class="rd">${F.n} night${F.n>1?'s':''}<span>${NIGHT?'+$'+F.n*NIGHT:''}</span></div><div class="qt" style="margin-top:12px">Extra nights<span class="fee"><button id="nm" data-a="n" data-x="-1" aria-label="Fewer nights">−</button><output>${F.n}</output><button id="np" data-a="n" data-x="1" aria-label="More nights">+</button></span></div>`;hint='Taxes are extra. The front desk checks that your room is open first.';go='Send for approval'}
+ else if(F.k=='van'){b=`<div class="rd">${F.vt}<span>${F.n} rider${F.n>1?'s':''}</span></div><p class="lb">Pick a time</p><div class="vt">${tops().map((t,i)=>`<button id="vt${i}" data-a="vt" data-k="${t}" aria-pressed="${F.vt==t}">${t}</button>`).join('')}</div><p class="lb">Where to?</p><div class="vt two">${['Airport','Somewhere else'].map((t,i)=>`<button id="to${i}" data-a="to" data-k="${t}" aria-pressed="${F.to==t}">${t}</button>`).join('')}</div><div class="qt" style="margin-top:10px">Riders<span class="fee"><button id="nm" data-a="n" data-x="-1" aria-label="Fewer riders">−</button><output>${F.n}</output><button id="np" data-a="n" data-x="1" aria-label="More riders">+</button></span></div>`;hint=F.to=='Airport'?'The shuttle leaves at the top of the hour. The front desk will confirm your seats.':'Type where you want to go in the note below.';ok=F.to=='Airport'||!!F.t.trim();go='Ask the front desk'}
+ else if(F.k=='sup'){b=SUP.map((n,i)=>`<div class="qt">${n}<span class="fee"><button id="sm${i}" data-a="p" data-n="${n}" data-x="-1" aria-label="Fewer ${n}">−</button><output>${F.p[n]||0}</output><button id="sp${i}" data-a="p" data-n="${n}" data-x="1" aria-label="More ${n}">+</button></span></div>`).join('')+`<div class="op"><button id="sw" data-a="sw" aria-pressed="${F.sw}">Pick up used towels too<span>${F.sw?'Yes':'No'}</span></button></div>`;ok=F.sw||Object.values(F.p).some(Boolean)}
+ else if(v.o){b=`<p style="margin-top:6px;color:var(--mut)">${v.q}</p><div class="op">${v.o.map((o,i)=>`<button id="o${i}" data-a="o" data-k="${i}" aria-pressed="${F.o==o}">${o}</button>`).join('')}</div>`;ok=!!F.o}
+ else if(F.k=='msg')ok=!!F.t.trim();
+ if(v.d!='desk')b+=`<div class="op"><button id="ent" data-a="ent" aria-pressed="${F.in}">Okay to come in if I'm out<span>${F.in?'Yes':'No'}</span></button></div>`;
+ $('dlg').innerHTML=`<div class="x"><div><small>${DP[v.d]}</small><h2 id="dt">${v.n}</h2></div><button id="cl" data-a="cl" aria-label="Close">×</button></div>${b}<label class="lb" for="nt">${F.k=='msg'?'Your message':'Add a note'}</label><textarea class="fld" id="nt" rows="2" maxlength="300">${esc(F.t)}</textarea>${hint?`<p class="hint">${hint}</p>`:''}<p class="err" id="er" role="alert"></p><button class="pri" id="go" data-a="send" ${ok?'':'disabled'}>${go}</button>`;
+ if(foc&&$(foc)&&$('dlg').open)$(foc).focus({preventScroll:true});
+}
+async function send(){const f=F,b=$('go');let w=f.o,t=f.t.trim(),m=null;
+ if(f.k=='late'){const [h,n]=f.tm.split(':').map(Number);m=f.m||h*60+n}
+ if(f.k=='stay')w=`${f.n} more night${f.n>1?'s':''}`+(NIGHT?`, $${f.n*NIGHT}`:'');
+ if(f.k=='van')w=`${f.to}, ${f.vt}, ${f.n} rider${f.n>1?'s':''}`;
+ if(f.k=='sup')w=[...SUP.filter(n=>f.p[n]).map(n=>f.p[n]+' '+(f.p[n]==1?one(n):n.toLowerCase())),...(f.sw?['pick up used towels']:[])].join(', ').replace(/^p/,'P');
+ if(V[f.k].d!='desk'&&!f.in)t=(t?t+'. ':'')+'Only come in if I answer';
+ b.disabled=true;b.textContent='Sending';let e='';
+ try{const x=await rpc('guest_send',{p_motel:M,p_room:S.room,p_kind:f.k,p_what:w,p_note:t,p_minutes:m,p_guest:G});e={too_many:'This room already has 10 open requests. Please call the front desk.',busy:'The motel is getting a lot of requests. Try again in a minute.',time:'Pick a time between 11 AM and 9 PM.',room:'This room is not set up. Please call the front desk.'}[x.error]||(x.error?'That did not go through. Please call the front desk.':'')}catch{e='That did not go through. Check your internet and try again.'}
+ if(F!=f)return;if(e){sheet();$('er').textContent=e;return}
+ F=null;$('dlg').close();$('q').value='';hits();await load();$('mine').scrollIntoView({block:'center'})}
+const find=s=>{const w=s.toLowerCase().match(/[a-z-]+/g)||[];return Object.keys(V).map(k=>[k,w.filter(x=>x.length>1&&V[k].k.split(' ').includes(x)).length]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(a=>a[0])};
+function hits(){$('hits').innerHTML=find($('q').value).map(k=>`<button type="button" id="h-${k}" data-a="hit" data-k="${k}">${V[k].n}</button>`).join('')}
+$('q').addEventListener('input',hits);
+$('gate').addEventListener('submit',async e=>{e.preventDefault();const n=$('rno').value.trim(),er=$('rer');if(!n)return er.textContent='Type your room number first.';er.textContent='';
+ try{const i=await rpc('guest_info',{p_motel:M,p_room:n});if(!i?.room_ok)return er.textContent=`There's no room ${n} here. Check the number on your door.`;S.room=n;mem.set('room-'+M,n+'|'+Date.now());$('rno').value='';await load();scrollTo(0,0)}catch{er.textContent="Can't connect. Check your internet and try again."}});
+async function load(){try{
+ if(TK&&S.role!='guest'){const d=await rpc('staff_load',{p_token:TK});S.role=d.me.role=='admin'?'admin':'staff';S.name=d.me.name;S.dept=d.me.dept;INFO=d.motel;S.team=d.team;RM=d.motel.rooms.length?d.motel.rooms:[...new Set(d.tasks.map(t=>t.room))].sort();TM=Object.fromEntries(d.team.map(t=>[t.id,[t.name,t.dept,t.active]]));S.rs=d.tasks.map(t=>row(t));if(S.v=='guest'&&S.role=='staff')S.v='staff'}
+ if(S.room)S.gs=(await rpc('guest_mine',{p_motel:M,p_room:S.room,p_guest:G})).map(x=>row(x,1)).reverse();OFF=false;
+ }catch(e){if(e.message=='signed_out'){TK='';mem.set('staff-'+M,'');return login('Please sign in again.')}OFF=true}
+ FEE=INFO.late_rate??25;NIGHT=INFO.night_rate||0;$('off').hidden=!OFF;if(S.role!='login'&&S.role!='load')draw()}
+function login(msg='',setup=location.hash=='#setup'){S.role='login';document.body.dataset.role='login';document.title='Lobbi staff sign in';
+ $('lg').innerHTML=`<small>Lobbi${INFO.name?' for '+esc(INFO.name):''}</small><h1>${setup?'Set up your admin account':'Staff sign in'}</h1>${setup?`<label class="lb" for="lc">Setup code</label><input class="fld" id="lc" autocomplete="off" required><label class="lb" for="ln">Your name</label><input class="fld" id="ln" autocomplete="name" required>`:''}<label class="lb" for="lu">Username</label><input class="fld" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required><label class="lb" for="lp">${setup?'Make a password (10 characters or more)':'PIN or password'}</label><input class="fld" id="lp" type="password" autocomplete="${setup?'new-password':'current-password'}" required><p class="err" id="le" role="alert"></p><button class="pri" style="margin-top:18px;min-height:54px">${setup?'Create admin account':'Sign in'}</button>`;$('le').textContent=msg}
+$('lg').addEventListener('submit',async e=>{e.preventDefault();const st=!!$('lc'),b=e.submitter||e.target.querySelector('button');b.disabled=true;let x={};
+ try{x=await rpc(st?'admin_setup':'staff_login',st?{p_code:$('lc').value,p_name:$('ln').value,p_user:$('lu').value,p_pass:$('lp').value}:{p_motel:M,p_user:$('lu').value,p_pass:$('lp').value})}catch{x={error:'net'}}
+ b.disabled=false;if(x.error)return $('le').textContent={wrong:'Wrong username or PIN.',locked:'Too many tries. Wait 15 minutes, then try again.',code:"That setup code doesn't work. It may be used or expired.",name:'Use 2 to 30 letters or numbers for the username, no spaces.',pass:'Use a password with at least 10 characters.',taken:'That username is taken.'}[x.error]||"Can't connect. Check your internet and try again.";
+ TK=x.token;mem.set('staff-'+M,TK);S.role='staff';S.v=st?'setup':'staff';if(st)history.replaceState(null,'','#staff');await load();if(S.role=='admin')setup()});
+const rng=t=>t.split(/[\s,]+/).filter(Boolean).flatMap(p=>{const m=p.match(/^(\d+)-(\d+)$/);return m&&+m[2]>=+m[1]&&m[2]-m[1]<300?Array.from({length:m[2]-m[1]+1},(_,i)=>String(+m[1]+i)):[p]});
+const short=a=>{const o=[];for(const x of a){const l=o.at(-1);if(l&&/^\d+$/.test(x)&&+x==l[1]+1)l[1]++;else o.push(/^\d+$/.test(x)?[+x,+x]:[x,x])}return o.map(l=>l[0]==l[1]?l[0]:l[0]+'-'+l[1]).join(', ')};
+// QR code, version 6, error level M, up to 106 characters
+function qr(t){const E=[1];for(let i=1;i<256;i++)E[i]=E[i-1]*2^(E[i-1]>127?285:0);const lg=[];E.forEach((v,i)=>{if(i<255)lg[v]=i});const mul=(a,b)=>a&&b?E[(lg[a]+lg[b])%255]:0;
+ const by=[...new TextEncoder().encode(t)];if(by.length>106)return '';let bits='0100'+by.length.toString(2).padStart(8,'0')+by.map(b=>b.toString(2).padStart(8,'0')).join('')+'0000';bits=bits.slice(0,864);while(bits.length%8)bits+='0';const D=bits.match(/.{8}/g).map(b=>parseInt(b,2));for(let i=0;D.length<108;i++)D.push(i%2?17:236);
+ let g=[1];for(let i=0;i<16;i++){const n=[...g,0];g.forEach((v,j)=>n[j+1]^=mul(v,E[i]));g=n}
+ const B=[0,1,2,3].map(i=>D.slice(i*27,i*27+27)),C=B.map(b=>{const m=[...b,...Array(16).fill(0)];for(let i=0;i<27;i++){const c=m[i];if(c)g.forEach((v,j)=>m[i+j]^=mul(v,c))}return m.slice(27)});
+ const out=[];for(let i=0;i<27;i++)B.forEach(b=>out.push(b[i]));for(let i=0;i<16;i++)C.forEach(b=>out.push(b[i]));const str=out.map(b=>b.toString(2).padStart(8,'0')).join('')+'0000000';
+ const N=41,q=Array.from({length:N},()=>Array(N).fill(null)),box=(y,x,r,f)=>{for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)if(q[y+a]?.[x+b]!==undefined)q[y+a][x+b]=f(Math.max(Math.abs(a),Math.abs(b)))};
+ [[3,3],[3,37],[37,3]].forEach(([y,x])=>box(y,x,4,d=>+(d!=2&&d!=4)));box(34,34,2,d=>+(d!=1));for(let i=8;i<33;i++)q[6][i]=q[i][6]=+(i%2==0);
+ const F='101010000010010';for(let i=0;i<15;i++){const b=+F[i];q[8][i<6?i:i==6?7:i==7?8:N-15+i]=i<8||i>=8?b:b;}
+ for(let i=0;i<15;i++){const b=+F[i];if(i<6)q[8][i]=b;else if(i==6)q[8][7]=b;else if(i==7)q[8][8]=b;else if(i==8)q[7][8]=b;else q[14-i][8]=b;if(i<7)q[N-1-i][8]=b;else q[8][N-15+i]=b}q[N-8][8]=1;
+ let k=0,up=1;for(let x=N-1;x>0;x-=2){if(x==6)x--;for(let i=0;i<N;i++){const y=up?N-1-i:i;for(const c of[x,x-1])if(q[y][c]===null)q[y][c]=+str[k++]^+((y+c)%2==0)}up=!up}
+ return `<svg viewBox="-4 -4 49 49" shape-rendering="crispEdges" role="img" aria-label="QR code"><path fill="#fff" d="M-4-4h49v49h-49z"/><path fill="#000" d="${q.flatMap((r,y)=>r.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:'')).join('')}"/></svg>`}
+function setup(){const u=location.origin+location.pathname+'?m='+M,n=esc(INFO.name);
+ $('stp').innerHTML=`<h2>Your motel</h2><form id="mf"><label class="lb" for="mn">Motel name</label><input class="fld" id="mn" maxlength="60" value="${n}"><label class="lb" for="mr">Room numbers</label><input class="fld" id="mr" value="${esc(short(RM))}"><p class="hint" style="margin-top:6px">Use ranges, like 101-120, 201-220.</p><div class="two2"><div><label class="lb" for="ml">Late checkout, per hour ($)</label><input class="fld" id="ml" type="number" min="0" max="500" value="${INFO.late_rate}"></div><div><label class="lb" for="mp">Extra night ($)</label><input class="fld" id="mp" type="number" min="0" max="5000" value="${INFO.night_rate??''}"></div></div><p class="err" id="me" role="alert"></p><button class="pri" style="margin-top:14px">Save motel</button></form>
+ <h2>Your team</h2><div id="team">${S.team.map(t=>`<div class="tm"><span><b>${esc(t.name)}</b><small>${t.role=='admin'?'Admin':DP[t.dept]}, username ${esc(t.username)}${t.active?'':', turned off'}</small></span>${t.role=='admin'?'':`<div><button class="sec" data-a="pin2" data-id="${t.id}">New PIN</button><button class="sec" data-a="onoff" data-id="${t.id}">${t.active?'Turn off':'Turn on'}</button></div>`}</div>`).join('')}</div>
+ <form id="af"><div class="two2"><div><label class="lb" for="an">Name</label><input class="fld" id="an" maxlength="40"></div><div><label class="lb" for="au">Username</label><input class="fld" id="au" autocapitalize="none" autocomplete="off" maxlength="30"></div><div><label class="lb" for="ad">Job</label><select class="fld" id="ad">${Object.entries(DP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div><label class="lb" for="ap2">PIN (6 to 12 digits)</label><input class="fld" id="ap2" inputmode="numeric" autocomplete="off" maxlength="12"></div></div><p class="err" id="ae" role="alert"></p><button class="pri" style="margin-top:14px">Add to team</button></form>
+ <h2>QR codes</h2><p style="color:var(--mut)">Put the guest code in every room and the staff code in the back office.</p><div id="qrs"><figure>${qr(u)}Need anything? Scan me<small>${n}</small></figure><figure>${qr(u+'#staff')}Staff sign in<small>${n}</small></figure></div><button class="pri" data-a="print">Print QR codes</button>`}
+$('stp').addEventListener('submit',async e=>{e.preventDefault();const m=e.target.id=='mf',er=$(m?'me':'ae');er.textContent='';let x;
+ try{x=m?await rpc('admin_motel',{p_token:TK,p_name:$('mn').value,p_rooms:rng($('mr').value),p_late:+$('ml').value,p_night:+$('mp').value}):await rpc('admin_add_staff',{p_token:TK,p_name:$('an').value,p_user:$('au').value,p_dept:$('ad').value,p_pin:$('ap2').value})}catch{x={error:'net'}}
+ if(x?.error)return er.textContent={rooms:'Add a name and room numbers like 101-120.',price:'Check the prices.',name:'Add a name, and a username with no spaces.',pin:'The PIN needs 6 to 12 digits, numbers only.',taken:'That username is taken.'}[x.error]||'That did not save. Try again.';await load();setup()});
+async function serve(p){try{await p}catch(e){if(e.message!='signed_out')$('off').hidden=false}await load()}
+function act(b){const x=b.dataset,r=S.rs.find(r=>r.id==x.id),a=x.a;
+ if(['m','n','p','sw','o','ent','vt','to'].includes(a)){if(a=='m')F.m=+x.k;if(a=='n')F.n=Math.min(F.k=='van'?8:14,Math.max(1,F.n+ +x.x));if(a=='p')F.p[x.n]=Math.min(6,Math.max(0,(F.p[x.n]||0)+ +x.x));if(a=='vt')F.vt=x.k;if(a=='to')F.to=x.k;if(a=='sw')F.sw=!F.sw;if(a=='o')F.o=V[F.k].o[x.k];if(a=='ent')F.in=!F.in;return sheet()}
+ if(a=='cl')return $('dlg').close();if(a=='send')return send();if(a=='open')return open(x.k);if(a=='hit')return open(x.k,$('q').value.trim());
+ if(a=='pin'){const k=x.k.split(',');if(k.length==1)return open(k[0]);$('dlg').innerHTML=`<div class="x"><h2 id="dt">What do you need?</h2><button data-a="cl" aria-label="Close">×</button></div><div class="op">${k.map(i=>`<button data-a="open" data-k="${i}">${V[i].n}<span>${DP[V[i].d]}</span></button>`).join('')}</div>`;return $('dlg').showModal()}
+ if(a=='out'){rpc('staff_logout',{p_token:TK}).catch(()=>{});TK='';mem.set('staff-'+M,'');S.rs=[];S.team=[];S.room='';S.gs=[];$('stp').innerHTML='';return login()}
+ if(a=='print')return print();
+ if(a=='onoff'||a=='pin2'){const t=S.team.find(t=>t.id==x.id);let pin=null;if(a=='pin2'){pin=prompt(`New PIN for ${t.name} (6 to 12 digits)`);if(!pin)return;if(!/^\d{6,12}$/.test(pin))return alert('The PIN needs 6 to 12 digits, numbers only.')}else if(t.active&&!confirm(`Turn off ${t.name}'s login? Their open tasks move to someone else.`))return;
+  return serve(rpc('admin_set_staff',{p_token:TK,p_staff:t.id,p_active:a=='onoff'?!t.active:t.active,p_pin:pin})).then(setup)}
+ if(a=='chg'){S.room='';S.gs=[];mem.set('room-'+M,'');$('rno').value='';$('rer').textContent='';draw();return $('rno').focus()}
+ if(a=='v'&&S.role=='admin'){S.v=x.k;if(x.k=='setup')setup();scrollTo(0,0)}if(a=='tab')S.tab=x.k;if(a=='f')S.f=x.k;if(a=='rm')S.rm=S.rm==x.k?'':x.k;
+ if(a=='del')return serve(rpc('guest_cancel',{p_id:+x.id,p_guest:G}));if(a=='fee')S.fees[r.id]=Math.max(0,(S.fees[r.id]??r.fee)+ +x.x);
+ const go={go:r?.s?'done':'start',back:r?.s==2?'reopen':'undo',yes:'approve',no:'decline'}[a];if(go){b.disabled=true;return serve(rpc('staff_act',{p_token:TK,p_id:r.id,p_do:go,p_fee:S.fees[r.id]??null}))}
+ draw()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b)});
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('.pin');if(b&&(e.key=='Enter'||e.key==' ')){e.preventDefault();act(b)}});
+document.addEventListener('change',e=>{if(/^as\d+$/.test(e.target.id)){if(e.target.value)serve(rpc('admin_assign',{p_token:TK,p_id:+e.target.dataset.id,p_staff:e.target.value}))}});
+$('dlg').addEventListener('input',e=>{if(e.target.id=='nt'){F.t=e.target.value;if(F.k=='van'&&F.to!='Airport'||F.k=='msg')$('go').disabled=!F.t.trim()}});
+$('dlg').addEventListener('change',e=>{if(e.target.id=='tm'){F.tm=e.target.value||'0:0';sheet()}});
+addEventListener('hashchange',()=>location.reload());
+(async()=>{try{INFO=await rpc('guest_info',{p_motel:M})||{}}catch{OFF=true}$('off').hidden=!OFF;
+ if(/^#(staff|setup)$/.test(location.hash)){S.v='staff';if(!TK)return login();S.role='staff';return load()}
+ S.role='guest';const [n,t]=mem.get('room-'+M).split('|');if(n&&Date.now()-t<3*864e5)S.room=n;load()})();
+setInterval(()=>{if(!document.hidden&&!$('dlg').open&&S.role!='login'&&!document.activeElement?.closest?.('select'))load()},5000);
+}</script></body></html>
