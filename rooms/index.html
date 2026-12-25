@@ -280,13 +280,15 @@ async function send(){const f=F,b=$('go');let w=f.o,t=f.t.trim(),m=null;
 const find=s=>{const w=s.toLowerCase().match(/[a-z-]+/g)||[];return Object.keys(V).map(k=>[k,w.filter(x=>x.length>1&&V[k].k.split(' ').includes(x)).length]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(a=>a[0])};
 function hits(){$('hits').innerHTML=find($('q').value).map(k=>`<button type="button" id="h-${k}" data-a="hit" data-k="${k}">${V[k].n}</button>`).join('')}
 $('q').addEventListener('input',hits);
+$('ask').addEventListener('submit',e=>{e.preventDefault();const t=$('q').value.trim();if(t)open(find(t)[0]||'msg',t)});
 $('gate').addEventListener('submit',async e=>{e.preventDefault();const n=$('rno').value.trim(),er=$('rer');if(!n)return er.textContent='Type your room number first.';er.textContent='';
  try{const i=await rpc('guest_info',{p_motel:M,p_room:n});if(!i?.room_ok)return er.textContent=`There's no room ${n} here. Check the number on your door.`;S.room=n;mem.set('room-'+M,n+'|'+Date.now());$('rno').value='';await load();scrollTo(0,0)}catch{er.textContent="Can't connect. Check your internet and try again."}});
-async function load(){try{
+async function load(q5){try{
  if(TK&&S.role!='guest'){const d=await rpc('staff_load',{p_token:TK});S.role=d.me.role=='admin'?'admin':'staff';S.name=d.me.name;S.dept=d.me.dept;INFO=d.motel;S.team=d.team;RM=d.motel.rooms.length?d.motel.rooms:[...new Set(d.tasks.map(t=>t.room))].sort();TM=Object.fromEntries(d.team.map(t=>[t.id,[t.name,t.dept,t.active]]));S.rs=d.tasks.map(t=>row(t));if(S.v=='guest'&&S.role=='staff')S.v='staff'}
  if(S.room)S.gs=(await rpc('guest_mine',{p_motel:M,p_room:S.room,p_guest:G})).map(x=>row(x,1)).reverse();OFF=false;
  }catch(e){if(e.message=='signed_out'){TK='';mem.set('staff-'+M,'');return login('Please sign in again.')}OFF=true}
- FEE=INFO.late_rate??25;NIGHT=INFO.night_rate||0;$('off').hidden=!OFF;if(S.role!='login'&&S.role!='load')draw()}
+ FEE=INFO.late_rate??25;NIGHT=INFO.night_rate||0;$('off').hidden=!OFF;if(S.role=='login'||S.role=='load')return;const sig=JSON.stringify([S.role,S.room,S.name,S.rs,S.gs,S.team,INFO,Math.floor(Date.now()/6e4)]);if(sig!=lastSig||!q5){lastSig=sig;draw()}}
+let lastSig='';
 function login(msg='',setup=location.hash=='#setup'){S.role='login';document.body.dataset.role='login';document.title='Lobbi staff sign in';
  $('lg').innerHTML=`<small>Lobbi${INFO.name?' for '+esc(INFO.name):''}</small><h1>${setup?'Set up your admin account':'Staff sign in'}</h1>${setup?`<label class="lb" for="lc">Setup code</label><input class="fld" id="lc" autocomplete="off" required><label class="lb" for="ln">Your name</label><input class="fld" id="ln" autocomplete="name" required>`:''}<label class="lb" for="lu">Username</label><input class="fld" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required><label class="lb" for="lp">${setup?'Make a password (10 characters or more)':'PIN or password'}</label><input class="fld" id="lp" type="password" autocomplete="${setup?'new-password':'current-password'}" required><p class="err" id="le" role="alert"></p><button class="pri" style="margin-top:18px;min-height:54px">${setup?'Create admin account':'Sign in'}</button>`;$('le').textContent=msg}
 $('lg').addEventListener('submit',async e=>{e.preventDefault();const st=!!$('lc'),b=e.submitter||e.target.querySelector('button');b.disabled=true;let x={};
@@ -338,5 +340,5 @@ addEventListener('hashchange',()=>location.reload());
 (async()=>{try{INFO=await rpc('guest_info',{p_motel:M})||{}}catch{OFF=true}$('off').hidden=!OFF;
  if(/^#(staff|setup)$/.test(location.hash)){S.v='staff';if(!TK)return login();S.role='staff';return load()}
  S.role='guest';const [n,t]=mem.get('room-'+M).split('|');if(n&&Date.now()-t<3*864e5)S.room=n;load()})();
-setInterval(()=>{if(!document.hidden&&!$('dlg').open&&S.role!='login'&&!document.activeElement?.closest?.('select'))load()},5000);
+setInterval(()=>{if(!document.hidden&&!$('dlg').open&&S.role!='login'&&!document.activeElement?.closest?.('select'))load(true)},5000);
 }</script></body></html>
